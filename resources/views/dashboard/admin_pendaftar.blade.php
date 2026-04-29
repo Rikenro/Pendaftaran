@@ -97,6 +97,10 @@ tr:hover td{background:var(--gray-50);}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
     Pembayaran
   </a>
+  <a href="{{ route('admin.hari-libur') }}" class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Hari Libur
+  </a>
   <a href="{{ route('admin.akun') }}" class="nav-item">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
     Kelola Akun
@@ -144,7 +148,7 @@ tr:hover td{background:var(--gray-50);}
         <thead>
           <tr>
             <th>#</th><th>Nama & Email</th><th>NIM</th><th>Asal / Jurusan</th>
-            <th>Divisi</th><th>Periode</th><th>Dokumen</th><th>Status</th><th>Aksi</th>
+            <th>Divisi</th><th>Periode</th><th>Surat Pengantar</th><th>KTM / KTP</th><th>Status</th><th>Aksi</th>
           </tr>
         </thead>
         <tbody>
@@ -166,23 +170,39 @@ tr:hover td{background:var(--gray-50);}
               {{ \Carbon\Carbon::parse($p->tanggal_selesai)->format('d M Y') }}
             </td>
             <td>
-              @if($p->dokumen_path)
-                @php $dokPaths = explode(',', $p->dokumen_path); @endphp
+              {{-- SURAT PENGANTAR --}}
+              @php $spPaths = array_filter(array_map('trim', explode(',', $p->dokumen_path ?? ''))); @endphp
+              @if(count($spPaths))
                 <div style="display:flex;flex-direction:column;gap:3px;">
-                  @foreach($dokPaths as $k => $path)
-                    @if(trim($path))
-                    <a href="{{ route('admin.pendaftar.dokumen', $p->id) }}?file={{ $k }}"
-                       target="_blank"
-                       style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;background:#EEF2FF;border-radius:6px;font-size:11px;font-weight:700;color:#3730A3;text-decoration:none;white-space:nowrap;"
-                       title="Unduh Dokumen {{ $k+1 }}">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                      Dok {{ $k+1 }}
-                    </a>
-                    @endif
+                  @foreach(array_values($spPaths) as $k => $path)
+                  <a href="{{ route('admin.pendaftar.dokumen', $p->id) }}?file={{ $k }}"
+                     target="_blank" rel="noopener"
+                     style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:#E0F2FE;border-radius:6px;font-size:11px;font-weight:700;color:#0369A1;text-decoration:none;white-space:nowrap;">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    SP-{{ $k+1 }}
+                  </a>
                   @endforeach
                 </div>
               @else
-                <span style="font-size:12px;color:var(--gray-400);">— Tidak ada —</span>
+                <span style="font-size:11px;color:var(--gray-400);">—</span>
+              @endif
+            </td>
+            <td>
+              {{-- KTM / KTP --}}
+              @php $ktmPaths = array_filter(array_map('trim', explode(',', $p->ktm_ktp_path ?? ''))); @endphp
+              @if(count($ktmPaths))
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  @foreach(array_values($ktmPaths) as $k => $path)
+                  <a href="{{ route('admin.pendaftar.ktm-ktp', $p->id) }}?file={{ $k }}"
+                     target="_blank" rel="noopener"
+                     style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:#F0FDF4;border-radius:6px;font-size:11px;font-weight:700;color:#166534;text-decoration:none;white-space:nowrap;">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    KTM-{{ $k+1 }}
+                  </a>
+                  @endforeach
+                </div>
+              @else
+                <span style="font-size:11px;color:var(--gray-400);">—</span>
               @endif
             </td>
             <td>
@@ -221,7 +241,7 @@ tr:hover td{background:var(--gray-50);}
             </td>
           </tr>
           @empty
-          <tr><td colspan="9" style="text-align:center;color:var(--gray-400);padding:2.5rem;">Tidak ada data yang sesuai</td></tr>
+          <tr><td colspan="10" style="text-align:center;color:var(--gray-400);padding:2.5rem;">Tidak ada data yang sesuai</td></tr>
           @endforelse
         </tbody>
       </table>

@@ -45,6 +45,8 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 .report-list{display:flex;flex-direction:column;gap:12px;}
 .report-card{background:white;border:1px solid var(--gray-200);border-radius:14px;overflow:hidden;transition:border-color 0.15s,box-shadow 0.15s;animation:fadeUp 0.35s ease both;}
 .report-card:hover{border-color:var(--teal-mid);box-shadow:0 2px 14px rgba(29,158,117,0.08);}
+.report-card.new-report{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,158,117,0.15);animation:fadeUp 0.4s ease both,highlightNew 2.5s ease 0.4s forwards;}
+@keyframes highlightNew{0%{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,158,117,0.2);}100%{border-color:var(--gray-200);box-shadow:none;}}
 .rc-body{padding:1.25rem;}
 .rc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:10px;flex-wrap:wrap;}
 .rc-judul{font-size:14px;font-weight:700;color:var(--gray-900);}
@@ -147,9 +149,9 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
       </button>
     </div>
 
-    <div class="report-list">
+    <div class="report-list" id="reportList">
       @forelse($laporan as $r)
-      <div class="report-card">
+      <div class="report-card {{ $loop->first && session('success') ? 'new-report' : '' }}">
         <div class="rc-body">
           <div class="rc-header">
             <div class="rc-judul">{{ $r->judul }}</div>
@@ -350,6 +352,18 @@ function closeLightbox() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDetail(); closeFormModal(); closeLightbox(); }
 });
+
+// ── Scroll ke laporan terbaru setelah simpan ─────────
+@if(session('success'))
+(function() {
+  const list = document.getElementById('reportList');
+  if (list) {
+    setTimeout(function() {
+      list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+})();
+@endif
 
 // ── Auto-buka form jika ada validation error ──────────
 @if($errors->any())

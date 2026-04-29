@@ -127,6 +127,31 @@
     .btn-upload:hover{background:var(--teal-dark);}
     .bukti-existing{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--teal-light);border-radius:10px;font-size:12px;color:var(--teal-dark);font-weight:600;}
 
+    /* REJECTION BANNER */
+    .bukti-rejected-banner{background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1.5px solid #FECACA;border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+    .bukti-rejected-title{font-size:13px;font-weight:800;color:#991B1B;display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+    .bukti-rejected-note{font-size:12.5px;color:#7F1D1D;background:rgba(255,255,255,0.6);border-radius:8px;padding:8px 12px;border-left:3px solid #F87171;font-style:italic;}
+    .bukti-rejected-sub{font-size:12px;color:#991B1B;margin-top:8px;font-weight:500;}
+
+    /* TOAST NOTIFICATION */
+    .toast-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+    .toast{background:white;border-radius:14px;padding:14px 18px;box-shadow:0 8px 30px rgba(0,0,0,0.15);display:flex;align-items:flex-start;gap:12px;min-width:280px;max-width:360px;pointer-events:all;transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);border-left:4px solid transparent;}
+    .toast.show{transform:translateX(0);}
+    .toast-success{border-left-color:#10B981;}
+    .toast-error{border-left-color:#EF4444;}
+    .toast-info{border-left-color:#3B82F6;}
+    .toast-icon{width:22px;height:22px;flex-shrink:0;margin-top:1px;}
+    .toast-success .toast-icon{color:#10B981;}
+    .toast-error .toast-icon{color:#EF4444;}
+    .toast-info .toast-icon{color:#3B82F6;}
+    .toast-body{flex:1;}
+    .toast-title{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:2px;}
+    .toast-msg{font-size:12.5px;color:var(--gray-600);line-height:1.4;}
+    .toast-close{font-size:16px;color:var(--gray-400);cursor:pointer;background:none;border:none;padding:0;line-height:1;flex-shrink:0;}
+    .toast-close:hover{color:var(--gray-900);}
+    .upload-btn-spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.6s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+
     @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
     </style>
 </head>
@@ -250,6 +275,9 @@
                 </div>
                 @php $pembimbing = $p['pembimbing']; @endphp
                 @if($pembimbing)
+                <div class="accepted-banner-sub">
+                  Informasi akun silahkan cek email anda
+                </div>
                 <div class="contact-card">
                   <div class="contact-avatar">{{ strtoupper(substr($pembimbing['nama'], 0, 1)) }}</div>
                   <div>
@@ -299,7 +327,15 @@
                     <div>
                       <div class="fee-label">Total Biaya Magang</div>
                       <div class="fee-detail">
-                        {{ $p['hari_kerja'] ?? 0 }} hari kerja × Rp {{ number_format(10000, 0, ',', '.') }}/hari
+                        @php
+                          $hk = $p['hari_kerja'] ?? 0;
+                          $by = $p['biaya'] ?? 0;
+                          $tarifHari = ($hk > 0) ? intval($by / $hk) : 0;
+                        @endphp
+                        {{ $hk }} hari kerja × Rp {{ number_format($tarifHari, 0, ',', '.') }}/hari
+                        @if(!empty($p['tingkat_pendidikan']))
+                          <span style="font-size:11px;color:var(--gray-400);"></span>
+                        @endif
                       </div>
                     </div>
                     <div class="fee-value">Rp {{ number_format($p['biaya'] ?? 0, 0, ',', '.') }}</div>
@@ -326,17 +362,37 @@
                     {{-- Upload bukti pembayaran manual --}}
                     <div class="upload-section">
                       <div class="upload-label">Atau Upload Bukti Transfer</div>
-                      @if($hasBukti)
-                        <div class="bukti-existing">
+
+                      {{-- Notifikasi penolakan bukti --}}
+                      @if($pay && $pay['status'] === 'rejected')
+                        <div class="bukti-rejected-banner" id="rejection-banner-{{ $p['id'] }}">
+                          <div class="bukti-rejected-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            Bukti Pembayaran Ditolak
+                          </div>
+                          @if(!empty($pay['rejection_note']))
+                            <div class="bukti-rejected-note">"{{ $pay['rejection_note'] }}"</div>
+                          @endif
+                          <div class="bukti-rejected-sub">⬆ Silakan upload ulang bukti pembayaran yang benar di bawah ini.</div>
+                        </div>
+                      @elseif($hasBukti)
+                        <div class="bukti-existing" id="bukti-existing-{{ $p['id'] }}">
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                           Bukti sudah diunggah — menunggu konfirmasi admin
                           <a href="{{ asset('storage/' . $pay['bukti_pembayaran']) }}" target="_blank" style="color:var(--teal-dark);font-weight:700;">Lihat</a>
                         </div>
                       @endif
-                      <form method="POST" action="{{ route('pendaftaran.bukti', $p['id']) }}" enctype="multipart/form-data">
+
+                      {{-- Form upload AJAX --}}
+                      <form id="bukti-form-{{ $p['id'] }}"
+                            enctype="multipart/form-data"
+                            onsubmit="uploadBukti(event, {{ $p['id'] }})">
                         @csrf
-                        <input type="file" name="bukti_pembayaran" accept="image/*,.pdf" class="upload-input" required>
-                        <button type="submit" class="btn-upload" style="margin-top:8px;">⬆ Upload Bukti Pembayaran</button>
+                        <input type="file" name="bukti_pembayaran" accept="image/*,.pdf" class="upload-input"
+                               id="bukti-file-{{ $p['id'] }}" required>
+                        <button type="submit" class="btn-upload" id="upload-btn-{{ $p['id'] }}" style="margin-top:8px;">
+                          ⬆ Upload Bukti Pembayaran
+                        </button>
                       </form>
                     </div>
                   @endif
@@ -562,6 +618,112 @@ function showAlert(type, msg) {
   const box = document.querySelector('.payment-box-body');
   if (box) box.prepend(el);
   if (type !== 'info') setTimeout(() => { if (el.parentNode) el.remove(); }, 7000);
+}
+
+// ── Toast Notification System ─────────────────────────────────────────────────
+function ensureToastContainer() {
+  let c = document.getElementById('toast-container');
+  if (!c) {
+    c = document.createElement('div');
+    c.id = 'toast-container';
+    c.className = 'toast-container';
+    document.body.appendChild(c);
+  }
+  return c;
+}
+
+const ICONS = {
+  success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>',
+  error:   '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+  info:    '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+};
+
+function showToast(type, title, msg, duration = 5000) {
+  const container = ensureToastContainer();
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + type;
+  toast.innerHTML = `
+    ${ICONS[type] || ICONS.info}
+    <div class="toast-body">
+      <div class="toast-title">${title}</div>
+      ${msg ? '<div class="toast-msg">' + msg + '</div>' : ''}
+    </div>
+    <button class="toast-close" onclick="this.closest('.toast').remove()" aria-label="Tutup">&times;</button>
+  `;
+  container.appendChild(toast);
+  requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+  if (duration > 0) setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, duration);
+  return toast;
+}
+
+// ── Upload Bukti Pembayaran via AJAX ──────────────────────────────────────────
+function uploadBukti(event, pendaftaranId) {
+  event.preventDefault();
+  const form   = document.getElementById('bukti-form-' + pendaftaranId);
+  const btn    = document.getElementById('upload-btn-' + pendaftaranId);
+  const fileEl = document.getElementById('bukti-file-' + pendaftaranId);
+
+  if (!fileEl || !fileEl.files.length) {
+    showToast('error', 'File diperlukan', 'Pilih file bukti pembayaran terlebih dahulu.');
+    return;
+  }
+
+  // Tampilkan loading di tombol
+  const originalBtnHTML = btn.innerHTML;
+  btn.disabled  = true;
+  btn.innerHTML = '<span class="upload-btn-spinner"></span> Mengunggah...';
+
+  const formData = new FormData(form);
+
+  fetch('{{ route("pendaftaran.bukti", "__ID__") }}'.replace('__ID__', pendaftaranId), {
+    method: 'POST',
+    headers: {
+      'Accept': 'application/json',
+      'X-CSRF-TOKEN': CSRFTOKEN,
+      'X-Requested-With': 'XMLHttpRequest',
+    },
+    body: formData,
+  })
+  .then(r => r.json())
+  .then(data => {
+    btn.disabled  = false;
+    btn.innerHTML = originalBtnHTML;
+
+    if (data.success) {
+      // Tampilkan toast sukses
+      showToast('success', 'Bukti Berhasil Dikirim!', data.message || 'Admin akan segera memverifikasi bukti pembayaran Anda.');
+
+      // Reset file input
+      fileEl.value = '';
+
+      // Hilangkan banner penolakan jika ada
+      const rejBanner = document.getElementById('rejection-banner-' + pendaftaranId);
+      if (rejBanner) rejBanner.remove();
+
+      // Update / tampilkan info bukti sudah diunggah
+      let existingEl = document.getElementById('bukti-existing-' + pendaftaranId);
+      if (!existingEl) {
+        existingEl = document.createElement('div');
+        existingEl.id = 'bukti-existing-' + pendaftaranId;
+        existingEl.className = 'bukti-existing';
+        form.parentNode.insertBefore(existingEl, form);
+      }
+      existingEl.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Bukti sudah diunggah — menunggu konfirmasi admin
+        <a href="${data.preview_url}" target="_blank" style="color:var(--teal-dark);font-weight:700;">Lihat</a>
+      `;
+    } else {
+      // Error dari server
+      const errMsg = data.message || data.errors?.bukti_pembayaran?.[0] || 'Terjadi kesalahan, coba lagi.';
+      showToast('error', 'Gagal Mengunggah', errMsg);
+    }
+  })
+  .catch(() => {
+    btn.disabled  = false;
+    btn.innerHTML = originalBtnHTML;
+    showToast('error', 'Koneksi Gagal', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+  });
 }
 </script>
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\HariLibur;
+use App\Models\TarifMagang;
 use Illuminate\Database\Eloquent\Model;
 
 class Pendaftaran extends Model
@@ -11,9 +12,9 @@ class Pendaftaran extends Model
 
     protected $fillable = [
         'user_id',
-        'nama', 'email', 'no_telepon', 'nim', 'jurusan',
+        'nama', 'email', 'no_telepon', 'nim', 'jurusan', 'tingkat_pendidikan',
         'asal', 'divisi', 'tanggal_mulai', 'tanggal_selesai',
-        'dokumen_path', 'status', 'hari_kerja', 'biaya',
+        'dokumen_path', 'ktm_ktp_path', 'status', 'hari_kerja', 'biaya',
     ];
 
     protected $casts = [
@@ -54,16 +55,16 @@ class Pendaftaran extends Model
 
     /**
      * Hitung dan simpan hari kerja + biaya ke record ini.
+     * Tarif per hari diambil dari tabel tarif_magang berdasarkan tingkat_pendidikan.
      * Dipanggil setelah create/update tanggal_mulai/tanggal_selesai.
-     *
-     * @param  float $tarifPerHari default Rp 10.000
      */
-    public function hitungDanSimpanBiaya(float $tarifPerHari = 10000): void
+    public function hitungDanSimpanBiaya(): void
     {
+        $tarif     = TarifMagang::getTarif($this->tingkat_pendidikan);
         $hariKerja = HariLibur::hitungHariKerja($this->tanggal_mulai, $this->tanggal_selesai);
         $this->update([
             'hari_kerja' => $hariKerja,
-            'biaya'      => $hariKerja * $tarifPerHari,
+            'biaya'      => $hariKerja * $tarif,
         ]);
     }
 }

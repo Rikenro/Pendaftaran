@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AkunPesertaMail;
 use App\Models\Pendaftaran;
 use App\Models\Pembayaran;
 use App\Models\Peserta;
 use App\Models\User;
 use App\Models\Pembimbing;
+use App\Models\HariLibur;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -109,12 +114,32 @@ class AdminController extends Controller
         }
 
         $isNew = $user->wasRecentlyCreated;
+
+        // ── KIRIM EMAIL INFORMASI AKUN KE PESERTA ──────────────────────────
+        try {
+            Mail::to($pendaftaran->email)->send(new AkunPesertaMail(
+                namaPeserta:    $pendaftaran->nama,
+                email:          $pendaftaran->email,
+                password:       $pendaftaran->nim,   // password default = NIM
+                tanggalMulai:   $pendaftaran->tanggal_mulai,
+                tanggalSelesai: $pendaftaran->tanggal_selesai,
+                divisi:         $pendaftaran->divisi,
+                asal:           $pendaftaran->asal,
+                akunBaru:       $isNew,
+            ));
+            $emailStatus = ' Email informasi akun telah dikirim ke ' . $pendaftaran->email . '.';
+        } catch (\Throwable $e) {
+            Log::error('Gagal kirim email akun peserta: ' . $e->getMessage());
+            $emailStatus = ' (Gagal mengirim email — periksa konfigurasi SMTP.)';
+        }
+
         $msg = "Pendaftaran {$pendaftaran->nama} diterima.";
         if ($isNew) {
-            $msg .= " Akun baru dibuat — login: {$pendaftaran->email} / password: {$pendaftaran->nim}";
+            $msg .= " Akun baru dibuat — login: {$pendaftaran->email} / password: {$pendaftaran->nim}.";
         } else {
             $msg .= " Menggunakan akun yang sudah ada.";
         }
+        $msg .= $emailStatus;
 
         return back()->with('success', $msg);
     }
@@ -258,27 +283,140 @@ class AdminController extends Controller
         return back()->with('success', "Data akun {$user->name} berhasil diperbarui.");
     }
 
-    public function downloadDokumen(Request $request, $id)
+    /**
+     * Tampilkan dokumen surat pengantar di browser (tab baru) — tidak diunduh.
+     */
+    public function viewDokumen(Request $request, $id)
     {
         $pendaftaran = Pendaftaran::findOrFail($id);
 
-        if (empty($pendaftaran->dokumen_path)) {
-            return back()->with('error', 'Tidak ada dokumen yang tersimpan untuk pendaftar ini.');
-        }
+        $paths   = array_filter(array_map('trim', explode(',', $pendaftaran->dokumen_path ?? '')));
+        $fileIdx = (int) $request->query('file', 0);
+        $filePath = array_values($paths)[$fileIdx] ?? null;
 
-        // dokumen_path bisa berisi beberapa path dipisah koma
-        $paths    = array_map('trim', explode(',', $pendaftaran->dokumen_path));
-        $fileIdx  = (int) $request->query('file', 0);
-        $filePath = $paths[$fileIdx] ?? $paths[0];
-
-        // File disimpan di storage/app/public/dokumen → public/storage/dokumen
-        if (!Storage::disk('public')->exists($filePath)) {
-            return back()->with('error', 'File dokumen tidak ditemukan di server.');
+        if (!$filePath || !Storage::disk('public')->exists($filePath)) {
+            abort(404, 'File surat pengantar tidak ditemukan.');
         }
 
         $absolutePath = Storage::disk('public')->path($filePath);
-        $fileName     = basename($absolutePath);
+        $mime         = mime_content_type($absolutePath) ?: 'application/octet-stream';
 
-        return response()->download($absolutePath, $pendaftaran->nama . '_Dok' . ($fileIdx + 1) . '_' . $fileName);
+        return response()->file($absolutePath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($absolutePath) . '"',
+        ]);
+    }
+
+    /**
+     * Tampilkan file KTM/KTP di browser (tab baru) — tidak diunduh.
+     */
+    public function viewKtmKtp(Request $request, $id)
+    {
+        $pendaftaran = Pendaftaran::findOrFail($id);
+
+        $paths   = array_filter(array_map('trim', explode(',', $pendaftaran->ktm_ktp_path ?? '')));
+        $fileIdx = (int) $request->query('file', 0);
+        $filePath = array_values($paths)[$fileIdx] ?? null;
+
+        if (!$filePath || !Storage::disk('public')->exists($filePath)) {
+            abort(404, 'File KTM/KTP tidak ditemukan.');
+        }
+
+        $absolutePath = Storage::disk('public')->path($filePath);
+        $mime         = mime_content_type($absolutePath) ?: 'application/octet-stream';
+
+        return response()->file($absolutePath, [
+            'Content-Type'        => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($absolutePath) . '"',
+        ]);
+    }
+
+    // ─── Manajemen Hari Libur ─────────────────────────────────────────────────
+
+    public function hariLiburIndex(Request $request)
+    {
+        $tahunFilter = $request->input('tahun', date('Y'));
+        $bulanFilter = $request->input('bulan');
+        $search      = $request->input('search');
+
+        // Daftar tahun yang tersedia + tahun ini + 2 tahun ke depan
+        $tahunDiDB   = HariLibur::selectRaw('YEAR(tanggal) as tahun')
+                         ->groupBy('tahun')->pluck('tahun')->toArray();
+        $tahunRange  = range(date('Y') - 1, date('Y') + 2);
+        $daftarTahun = array_unique(array_merge($tahunDiDB, $tahunRange));
+        rsort($daftarTahun);
+
+        $query = HariLibur::whereYear('tanggal', $tahunFilter)
+                          ->orderBy('tanggal', 'asc');
+
+        if ($bulanFilter) {
+            $query->whereMonth('tanggal', $bulanFilter);
+        }
+        if ($search) {
+            $query->where('keterangan', 'like', "%{$search}%");
+        }
+
+        $hariLibur        = $query->paginate(20)->appends($request->except('page'));
+        $totalSemuaTahun  = HariLibur::count();
+        $totalTahunIni    = HariLibur::whereYear('tanggal', $tahunFilter)->count();
+        $bulanTersedia    = HariLibur::whereYear('tanggal', $tahunFilter)
+                             ->selectRaw('MONTH(tanggal) as bulan')
+                             ->groupByRaw('MONTH(tanggal)')->count();
+
+        return view('dashboard.admin_hari_libur', compact(
+            'hariLibur', 'tahunFilter', 'daftarTahun',
+            'totalSemuaTahun', 'totalTahunIni', 'bulanTersedia'
+        ));
+    }
+
+    public function hariLiburStore(Request $request)
+    {
+        $request->validate([
+            'tanggal'     => 'required|date|unique:hari_libur,tanggal',
+            'keterangan'  => 'required|string|max:255',
+        ], [
+            'tanggal.unique' => 'Tanggal ini sudah terdaftar sebagai hari libur.',
+        ]);
+
+        $hl = HariLibur::create([
+            'tanggal'    => $request->tanggal,
+            'keterangan' => $request->keterangan,
+        ]);
+
+        $tahun = Carbon::parse($hl->tanggal)->year;
+        return redirect()->route('admin.hari-libur', ['tahun' => $tahun])
+                         ->with('success', "Hari libur " . Carbon::parse($hl->tanggal)->translatedFormat('d F Y') . " berhasil ditambahkan.");
+    }
+
+    public function hariLiburUpdate(Request $request, $id)
+    {
+        $hl = HariLibur::findOrFail($id);
+
+        $request->validate([
+            'tanggal'    => ['required', 'date', Rule::unique('hari_libur', 'tanggal')->ignore($hl->id)],
+            'keterangan' => 'required|string|max:255',
+        ], [
+            'tanggal.unique' => 'Tanggal ini sudah terdaftar sebagai hari libur lain.',
+        ]);
+
+        $hl->update([
+            'tanggal'    => $request->tanggal,
+            'keterangan' => $request->keterangan,
+        ]);
+
+        $tahun = Carbon::parse($hl->tanggal)->year;
+        return redirect()->route('admin.hari-libur', ['tahun' => $tahun])
+                         ->with('success', "Data hari libur berhasil diperbarui.");
+    }
+
+    public function hariLiburDestroy($id)
+    {
+        $hl = HariLibur::findOrFail($id);
+        $tahun = Carbon::parse($hl->tanggal)->year;
+        $label = Carbon::parse($hl->tanggal)->format('d M Y') . ' — ' . $hl->keterangan;
+        $hl->delete();
+
+        return redirect()->route('admin.hari-libur', ['tahun' => $tahun])
+                         ->with('success', "Hari libur {$label} berhasil dihapus.");
     }
 }

@@ -37,12 +37,30 @@ class PesertaController extends Controller
         ];
 
         $laporanTerbaru = DailyReport::where('peserta_id', $peserta->id)
-            ->orderBy('tanggal', 'desc')->take(5)->get();
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->take(5)->get();
 
         // Ambil data pembayaran untuk pendaftaran ini
         $pembayaran = $peserta->pendaftaran?->pembayaran;
 
-        return view('dashboard.peserta', compact('peserta', 'absensiHariIni', 'stats', 'laporanTerbaru', 'pembayaran'));
+        // Ambil SEMUA absensi peserta ini (untuk kalender — keyed by tanggal)
+        $absensiJson = [];
+        Absensi::where('peserta_id', $peserta->id)->get()->each(function ($a) use (&$absensiJson) {
+            $tgl = $a->tanggal instanceof \Carbon\Carbon
+                ? $a->tanggal->toDateString()
+                : \Carbon\Carbon::parse($a->tanggal)->toDateString();
+            $absensiJson[$tgl] = [
+                'status'       => $a->status,
+                'waktu_masuk'  => $a->waktu_masuk  ? substr($a->waktu_masuk,  0, 5) : null,
+                'waktu_keluar' => $a->waktu_keluar ? substr($a->waktu_keluar, 0, 5) : null,
+            ];
+        });
+
+        return view('dashboard.peserta', compact(
+            'peserta', 'absensiHariIni', 'stats',
+            'laporanTerbaru', 'pembayaran', 'absensiJson'
+        ));
     }
 
     public function checkIn(Request $request)
@@ -87,7 +105,9 @@ class PesertaController extends Controller
     {
         $peserta = $this->getPeserta();
         $laporan = DailyReport::where('peserta_id', $peserta->id)
-            ->orderBy('tanggal', 'desc')->paginate(10);
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
 
         return view('dashboard.peserta_report', compact('peserta', 'laporan'));
     }

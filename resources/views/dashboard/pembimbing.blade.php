@@ -156,8 +156,7 @@ tr:last-child td{border-bottom:none;}
       <div class="card">
         <div class="card-header">
           <div class="card-title">Absensi Hari Ini</div>
-          <a href="{{ route('pembimbing.absensi') }}" class="card-link">Rekap →</a>
-        </div>
+          </div>
         <table>
           <thead><tr><th>Nama</th><th>Masuk</th><th>Keluar</th><th>Status</th></tr></thead>
           <tbody>

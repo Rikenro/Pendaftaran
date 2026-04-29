@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -747,16 +747,149 @@
     }
 
     @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(12px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
+
+    /* ── KALENDER ABSENSI ── */
+    .cal-wrap {
+      font-family: var(--font);
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .cal-month-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gray-900);
+    }
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-600);
+      transition: all 0.15s;
+    }
+    .cal-nav-btn:hover {
+      background: var(--teal-light);
+      border-color: var(--teal);
+      color: var(--teal-dark);
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-day-hdr {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gray-400);
+      padding: 4px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .cal-day {
+      position: relative;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: default;
+      transition: background 0.15s;
+    }
+    .cal-day.out-month {
+      color: var(--gray-200);
+    }
+    .cal-day.today {
+      border: 2px solid var(--teal);
+      color: var(--teal-dark);
+    }
+    .cal-day.hadir {
+      background: var(--teal);
+      color: white;
+    }
+    .cal-day.hadir-partial {
+      background: #9FE1CB;
+      color: var(--teal-dark);
+    }
+    .cal-day.izin {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+    .cal-day.weekend {
+      color: var(--gray-200);
+    }
+    .cal-day[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: white;
+      font-size: 11px;
+      white-space: nowrap;
+      padding: 4px 8px;
+      border-radius: 6px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .cal-legend {
+      display: flex;
+      gap: 14px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .cal-leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--gray-600);
+    }
+    .cal-leg-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    /* REJECTION BANNER */
+    .bukti-rejected-banner{background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border:1.5px solid #FECACA;border-radius:12px;padding:14px 16px;margin-bottom:10px;}
+    .bukti-rejected-title{font-size:13px;font-weight:800;color:#991B1B;display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+    .bukti-rejected-note{font-size:12.5px;color:#7F1D1D;background:rgba(255,255,255,0.6);border-radius:8px;padding:8px 12px;border-left:3px solid #F87171;font-style:italic;}
+    .bukti-rejected-sub{font-size:12px;color:#991B1B;margin-top:8px;font-weight:500;}
+
+    /* TOAST NOTIFICATION */
+    .toast-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
+    .toast{background:white;border-radius:14px;padding:14px 18px;box-shadow:0 8px 30px rgba(0,0,0,0.15);display:flex;align-items:flex-start;gap:12px;min-width:280px;max-width:360px;pointer-events:all;transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);border-left:4px solid transparent;}
+    .toast.show{transform:translateX(0);}
+    .toast-success{border-left-color:#10B981;}
+    .toast-error{border-left-color:#EF4444;}
+    .toast-info{border-left-color:#3B82F6;}
+    .toast-icon{width:22px;height:22px;flex-shrink:0;margin-top:1px;}
+    .toast-success .toast-icon{color:#10B981;}
+    .toast-error .toast-icon{color:#EF4444;}
+    .toast-info .toast-icon{color:#3B82F6;}
+    .toast-body{flex:1;}
+    .toast-title{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:2px;}
+    .toast-msg{font-size:12.5px;color:var(--gray-600);line-height:1.4;}
+    .toast-close{font-size:16px;color:var(--gray-400);cursor:pointer;background:none;border:none;padding:0;line-height:1;flex-shrink:0;}
+    .toast-close:hover{color:var(--gray-900);}
+    .upload-btn-spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:uploadSpin 0.6s linear infinite;vertical-align:middle;}
+    @keyframes uploadSpin{to{transform:rotate(360deg);}}
   </style>
 </head>
 
@@ -929,8 +1062,9 @@
         </div>
       </div>
 
-          @php
+      @php
         $isPaid = $pembayaran && $pembayaran->status === 'paid';
+        $isRejected = $pembayaran && $pembayaran->status === 'rejected';
         $hasBukti = $pembayaran && $pembayaran->bukti_pembayaran;
         $isExpiredOrCancelled = $pembayaran && in_array($pembayaran->status, ['cancelled', 'expired', 'failed']);
         // Hanya pakai snap_token yang ada jika status masih pending
@@ -938,6 +1072,7 @@
         $pendId = $peserta->pendaftaran_id;
         $hariKerja = $peserta->pendaftaran?->hari_kerja ?? 0;
         $biaya = $peserta->pendaftaran?->biaya ?? 0;
+        $rejectionNote = $pembayaran?->rejection_note;
       @endphp
       @if($pendId)
         <div class="payment-card">
@@ -951,24 +1086,29 @@
               Status Pembayaran Magang
             </div>
             @if($isPaid)
-              <span
-                style="font-size:11px;font-weight:700;background:#D1FAE5;color:#065F46;padding:4px 10px;border-radius:99px;">✓
-                Lunas</span>
+              <span style="font-size:11px;font-weight:700;background:#D1FAE5;color:#065F46;padding:4px 10px;border-radius:99px;">✓ Lunas</span>
+            @elseif($isRejected)
+              <span style="font-size:11px;font-weight:700;background:#FEE2E2;color:#991B1B;padding:4px 10px;border-radius:99px;">✗ Bukti Ditolak</span>
             @elseif($isExpiredOrCancelled)
-              <span
-                style="font-size:11px;font-weight:700;background:#FEE2E2;color:#991B1B;padding:4px 10px;border-radius:99px;">✗
-                Kadaluarsa</span>
+              <span style="font-size:11px;font-weight:700;background:#FEE2E2;color:#991B1B;padding:4px 10px;border-radius:99px;">✗ Kadaluarsa</span>
             @else
-              <span
-                style="font-size:11px;font-weight:700;background:#FEF3C7;color:#92400E;padding:4px 10px;border-radius:99px;">⏳
-                Belum Dibayar</span>
+              <span style="font-size:11px;font-weight:700;background:#FEF3C7;color:#92400E;padding:4px 10px;border-radius:99px;">⏳ Belum Dibayar</span>
             @endif
           </div>
           <div class="payment-card-body">
             <div class="fee-row">
               <div>
                 <div class="fee-lbl">Total Biaya Magang</div>
-                <div class="fee-det">{{ $hariKerja }} hari kerja × Rp {{ number_format(10000, 0, ',', '.') }}/hari</div>
+                @php
+                  $tarifHari = ($hariKerja > 0) ? intval($biaya / $hariKerja) : 0;
+                  $tingkatPend = $peserta->pendaftaran?->tingkat_pendidikan;
+                @endphp
+                <div class="fee-det">
+                  {{ $hariKerja }} hari kerja × Rp {{ number_format($tarifHari, 0, ',', '.') }}/hari
+                  @if($tingkatPend)
+                    <span style="font-size:11px;color:var(--gray-400);"></span>
+                  @endif
+                </div>
               </div>
               <div class="fee-val">Rp {{ number_format($biaya, 0, ',', '.') }}</div>
             </div>
@@ -1003,8 +1143,25 @@
 
               <div class="upload-box">
                 <div class="upload-lbl">Atau Upload Bukti Transfer Manual</div>
-                @if($hasBukti)
-                  <div class="bukti-ok">
+
+                {{-- NOTIFIKASI PENOLAKAN --}}
+                @if($isRejected)
+                  <div class="bukti-rejected-banner" id="rejection-banner">
+                    <div class="bukti-rejected-title">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                      Bukti Pembayaran Ditolak
+                    </div>
+                    @if($rejectionNote)
+                      <div class="bukti-rejected-note">"{{ $rejectionNote }}"</div>
+                    @endif
+                    <div class="bukti-rejected-sub">⬆ Silakan upload ulang bukti pembayaran yang benar di bawah ini.</div>
+                  </div>
+                @endif
+
+                {{-- STATUS BUKTI --}}
+                <div id="bukti-status-wrap">
+                @if($hasBukti && !$isRejected)
+                  <div class="bukti-ok" id="bukti-status-ok">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                       stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12" />
@@ -1014,10 +1171,12 @@
                       style="color:var(--teal-dark);font-weight:700;">Lihat</a>
                   </div>
                 @endif
-                <form method="POST" action="{{ route('peserta.pembayaran.bukti', $pendId) }}" enctype="multipart/form-data">
+                </div>
+
+                <form id="formBukti" enctype="multipart/form-data">
                   @csrf
-                  <input type="file" name="bukti_pembayaran" accept="image/*,.pdf" class="upload-input-p" required>
-                  <button type="submit" class="btn-upload-p">⬆ Upload / Perbarui Bukti Pembayaran</button>
+                  <input type="file" name="bukti_pembayaran" accept="image/*,.pdf" class="upload-input-p" id="inputBukti" required>
+                  <button type="submit" class="btn-upload-p" id="btnUpload">⬆ Upload / Perbarui Bukti Pembayaran</button>
                 </form>
               </div>
             @endif
@@ -1041,31 +1200,30 @@
         </div>
       </div>
 
-      <!-- GRID: FORM REPORT + RIWAYAT -->
+      <!-- GRID: KALENDER + RIWAYAT LAPORAN -->
       <div class="grid2">
 
-        <!-- FORM DAILY REPORT -->
+        <!-- KALENDER ABSENSI -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">Buat Daily Report</div>
+            <div class="card-title">Kalender Absensi</div>
           </div>
-          <form method="POST" action="{{ route('peserta.daily-report.store') }}">
-            @csrf
-            <div class="field">
-              <label>Tanggal Laporan</label>
-              <input type="date" name="tanggal" value="{{ now()->toDateString() }}" required>
+          <div class="cal-wrap">
+            <div class="cal-nav">
+              <button class="cal-nav-btn" id="calPrev" onclick="calNav(-1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span class="cal-month-label" id="calLabel"></span>
+              <button class="cal-nav-btn" id="calNext" onclick="calNav(1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
-            <div class="field">
-              <label>Judul Kegiatan</label>
-              <input type="text" name="judul" placeholder="Ringkasan kegiatan hari ini..." required>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <div class="cal-leg-item"><div class="cal-leg-dot" style="background:var(--teal);"></div> Hadir</div>
+              <div class="cal-leg-item"><div class="cal-leg-dot" style="background:#FEF3C7;border:1px solid #FDE68A;"></div> Izin</div>
             </div>
-            <div class="field">
-              <label>Deskripsi Kegiatan</label>
-              <textarea name="deskripsi_kegiatan" rows="4"
-                placeholder="Ceritakan detail kegiatan yang dilakukan hari ini..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-teal" style="width:100%;">Simpan Laporan</button>
-          </form>
+          </div>
         </div>
 
         <!-- RIWAYAT LAPORAN -->
@@ -1095,7 +1253,7 @@
   <script src="{{ config('midtrans.is_production') ? 'https://app.midtrans.com/snap/snap.js' : 'https://app.sandbox.midtrans.com/snap/snap.js' }}"
     data-client-key="{{ config('midtrans.client_key') }}"></script>
   <script>
-    // â”€â”€ Live Clock
+    // ── Live Clock ─────────────────────────────────────────────────────────────
     function updateClock() {
       const now = new Date();
       const h = String(now.getHours()).padStart(2, '0');
@@ -1105,6 +1263,104 @@
     }
     updateClock();
     setInterval(updateClock, 1000);
+
+    // ── Data Absensi dari Server ───────────────────────────────────────────────
+    const ABSENSI_DATA = {!! json_encode($absensiJson) !!};
+
+    // ── Kalender ──────────────────────────────────────────────────────────────
+    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni',
+                         'Juli','Agustus','September','Oktober','November','Desember'];
+    const DAY_HDRS    = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+
+    const todayStr = new Date().toISOString().slice(0,10);
+    let calYear  = new Date().getFullYear();
+    let calMonth = new Date().getMonth(); // 0-indexed
+
+    function pad2(n) { return String(n).padStart(2,'0'); }
+
+    function renderCalendar() {
+      const label = document.getElementById('calLabel');
+      const grid  = document.getElementById('calGrid');
+      label.textContent = MONTH_NAMES[calMonth] + ' ' + calYear;
+      grid.innerHTML = '';
+
+      // Header hari
+      DAY_HDRS.forEach(d => {
+        const hdr = document.createElement('div');
+        hdr.className = 'cal-day-hdr';
+        hdr.textContent = d;
+        grid.appendChild(hdr);
+      });
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const prevDays = new Date(calYear, calMonth, 0).getDate();
+
+      // Isi hari dari bulan sebelumnya (placeholder)
+      for (let i = 0; i < firstDay; i++) {
+        const d = document.createElement('div');
+        d.className = 'cal-day out-month';
+        d.textContent = prevDays - firstDay + 1 + i;
+        grid.appendChild(d);
+      }
+
+      // Hari-hari bulan ini
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = calYear + '-' + pad2(calMonth + 1) + '-' + pad2(day);
+        const dow = new Date(calYear, calMonth, day).getDay(); // 0=Sun,6=Sat
+        const ab  = ABSENSI_DATA[dateStr];
+
+        const el = document.createElement('div');
+        el.className = 'cal-day';
+
+        if (dateStr === todayStr && !ab) el.classList.add('today');
+        if (dow === 0 || dow === 6) el.classList.add('weekend');
+
+        if (ab) {
+          if (ab.status === 'hadir') {
+            if (ab.waktu_keluar) {
+              el.classList.add('hadir');
+              el.setAttribute('data-tip', `${ab.waktu_masuk} – ${ab.waktu_keluar}`);
+            } else {
+              el.classList.add('hadir-partial');
+              el.setAttribute('data-tip', `Masuk ${ab.waktu_masuk}, belum checkout`);
+            }
+          } else if (ab.status === 'izin') {
+            el.classList.add('izin');
+            el.setAttribute('data-tip', 'Izin');
+          }
+        }
+
+        // Hari ini dengan absensi: tambah ring di atas warna
+        if (dateStr === todayStr && ab) {
+          el.style.outline = '2.5px solid var(--teal-dark)';
+          el.style.outlineOffset = '2px';
+        }
+
+        el.textContent = day;
+        grid.appendChild(el);
+      }
+
+      // Isi sisa grid (bulan berikutnya)
+      const total = firstDay + daysInMonth;
+      const remaining = total % 7 === 0 ? 0 : 7 - (total % 7);
+      for (let i = 1; i <= remaining; i++) {
+        const d = document.createElement('div');
+        d.className = 'cal-day out-month';
+        d.textContent = i;
+        grid.appendChild(d);
+      }
+    }
+
+    function calNav(dir) {
+      calMonth += dir;
+      if (calMonth > 11) { calMonth = 0;  calYear++; }
+      if (calMonth < 0)  { calMonth = 11; calYear--; }
+      renderCalendar();
+    }
+
+    renderCalendar();
+
 
     // ── Konstanta ──────────────────────────────────────────────────────────────
     const PENDAFTARAN_ID = {{ $pendId ?? 'null' }};
@@ -1261,6 +1517,103 @@
       if (type !== 'info') {
         setTimeout(() => { if (alertEl.parentNode) alertEl.remove(); }, 6000);
       }
+    }
+    // ── Toast Notification System ─────────────────────────────────────────────
+    function ensureToastContainer() {
+      let c = document.getElementById('toast-container');
+      if (!c) {
+        c = document.createElement('div');
+        c.id = 'toast-container';
+        c.className = 'toast-container';
+        document.body.appendChild(c);
+      }
+      return c;
+    }
+
+    const TOAST_ICONS = {
+      success: '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>',
+      error:   '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+      info:    '<svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    };
+
+    function showToast(type, title, msg, duration = 5000) {
+      const container = ensureToastContainer();
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      toast.innerHTML = `
+        ${TOAST_ICONS[type] || TOAST_ICONS.info}
+        <div class="toast-body">
+          <div class="toast-title">${title}</div>
+          ${msg ? '<div class="toast-msg">' + msg + '</div>' : ''}
+        </div>
+        <button class="toast-close" onclick="this.closest('.toast').remove()" aria-label="Tutup">&times;</button>
+      `;
+      container.appendChild(toast);
+      requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+      if (duration > 0) setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, duration);
+      return toast;
+    }
+
+    // ── AJAX Upload Bukti Pembayaran ───────────────────────────────────────────
+    const formBukti = document.getElementById('formBukti');
+    if (formBukti && PENDAFTARAN_ID) {
+      formBukti.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn   = document.getElementById('btnUpload');
+        const input = document.getElementById('inputBukti');
+
+        if (!input.files.length) {
+          showToast('error', 'File diperlukan', 'Pilih file bukti pembayaran terlebih dahulu.');
+          return;
+        }
+
+        const originalBtnHTML = btn.innerHTML;
+        btn.disabled  = true;
+        btn.innerHTML = '<span class="upload-btn-spinner"></span> Mengunggah...';
+
+        const fd = new FormData();
+        fd.append('bukti_pembayaran', input.files[0]);
+        fd.append('_token', CSRF_TOKEN);
+
+        fetch('{{ route("peserta.pembayaran.bukti", ":id") }}'.replace(':id', PENDAFTARAN_ID), {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          body: fd
+        })
+        .then(r => r.json())
+        .then(data => {
+          btn.disabled  = false;
+          btn.innerHTML = originalBtnHTML;
+
+          if (data.success) {
+            showToast('success', 'Bukti Berhasil Dikirim!', data.message || 'Admin akan segera memverifikasi bukti pembayaran Anda.');
+
+            // Sembunyikan banner penolakan jika ada
+            const rejBanner = document.getElementById('rejection-banner');
+            if (rejBanner) rejBanner.remove();
+
+            // Update status wrap
+            const statusWrap = document.getElementById('bukti-status-wrap');
+            if (statusWrap) {
+              statusWrap.innerHTML = `<div class="bukti-ok" id="bukti-status-ok">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Bukti diunggah — menunggu verifikasi admin
+                <a href="${data.preview_url}" target="_blank" style="color:var(--teal-dark);font-weight:700;">Lihat</a>
+              </div>`;
+            }
+
+            input.value = '';
+          } else {
+            const errMsg = data.message || data.errors?.bukti_pembayaran?.[0] || 'Gagal mengupload bukti. Coba lagi.';
+            showToast('error', 'Gagal Mengunggah', errMsg);
+          }
+        })
+        .catch(() => {
+          btn.disabled  = false;
+          btn.innerHTML = originalBtnHTML;
+          showToast('error', 'Koneksi Gagal', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+        });
+      });
     }
   </script>
 

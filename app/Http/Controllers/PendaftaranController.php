@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\HariLibur;
 use App\Models\Pendaftaran;
+use App\Models\TarifMagang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -12,17 +13,19 @@ class PendaftaranController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'peserta'                          => 'required|array|min:1',
-            'peserta.*.nama'                   => 'required|string|max:255',
-            'peserta.*.nim'                    => 'required|string|max:50',
-            'peserta.*.email'                  => 'required|email',
-            'peserta.*.no_hp'                  => 'required|string|max:20',
-            'peserta.*.divisi'                 => 'required|string',
-            'peserta.*.institusi'              => 'required|string|max:255',
-            'peserta.*.jurusan'                => 'required|string|max:255',
-            'peserta.*.periode_mulai'          => 'required|date',
-            'peserta.*.periode_selesai'        => 'required|date|after_or_equal:peserta.*.periode_mulai',
-            'peserta.*.dokumen.*'              => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'peserta'                              => 'required|array|min:1',
+            'peserta.*.nama'                       => 'required|string|max:255',
+            'peserta.*.nim'                        => 'required|string|max:50',
+            'peserta.*.email'                      => 'required|email',
+            'peserta.*.no_hp'                      => 'required|string|max:20',
+            'peserta.*.divisi'                     => 'required|string',
+            'peserta.*.institusi'                  => 'required|string|max:255',
+            'peserta.*.jurusan'                    => 'required|string|max:255',
+            'peserta.*.tingkat_pendidikan'         => 'required|string',
+            'peserta.*.periode_mulai'              => 'required|date',
+            'peserta.*.periode_selesai'            => 'required|date|after_or_equal:peserta.*.periode_mulai',
+            'peserta.*.surat_pengantar.*'          => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'peserta.*.ktm_ktp.*'                  => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
         ]);
 
         $pesertaData = $request->input('peserta');
@@ -53,33 +56,48 @@ class PendaftaranController extends Controller
                 continue;
             }
 
-            // ── UPLOAD DOKUMEN ─────────────────────────────────────────────
+            // ── UPLOAD SURAT PENGANTAR ──────────────────────────────────────
             $dokumenPath = null;
-            if (isset($files[$idx]['dokumen']) && is_array($files[$idx]['dokumen'])) {
+            if (isset($files[$idx]['surat_pengantar']) && is_array($files[$idx]['surat_pengantar'])) {
                 $uploadedPaths = [];
-                foreach ($files[$idx]['dokumen'] as $file) {
+                foreach ($files[$idx]['surat_pengantar'] as $file) {
                     if ($file && $file->isValid()) {
-                        $path = $file->store('dokumen', 'public');
+                        $path = $file->store('surat_pengantar', 'public');
                         $uploadedPaths[] = $path;
                     }
                 }
                 $dokumenPath = implode(',', $uploadedPaths);
             }
 
+            // ── UPLOAD KTM / KTP ───────────────────────────────────────────
+            $ktmKtpPath = null;
+            if (isset($files[$idx]['ktm_ktp']) && is_array($files[$idx]['ktm_ktp'])) {
+                $uploadedPaths = [];
+                foreach ($files[$idx]['ktm_ktp'] as $file) {
+                    if ($file && $file->isValid()) {
+                        $path = $file->store('ktm_ktp', 'public');
+                        $uploadedPaths[] = $path;
+                    }
+                }
+                $ktmKtpPath = implode(',', $uploadedPaths);
+            }
+
             // ── SIMPAN PENDAFTARAN ─────────────────────────────────────────
             $pendaftaran = Pendaftaran::create([
-                'user_id'         => auth()->id(), // null jika tidak login
-                'nama'            => $data['nama'],
-                'email'           => $data['email'],
-                'no_telepon'      => $data['no_hp'],
-                'nim'             => $data['nim'],
-                'jurusan'         => $data['jurusan'],
-                'asal'            => $data['institusi'],
-                'divisi'          => $data['divisi'],
-                'tanggal_mulai'   => $data['periode_mulai'],
-                'tanggal_selesai' => $data['periode_selesai'],
-                'dokumen_path'    => $dokumenPath,
-                'status'          => 'pending',
+                'user_id'            => auth()->id(), // null jika tidak login
+                'nama'               => $data['nama'],
+                'email'              => $data['email'],
+                'no_telepon'         => $data['no_hp'],
+                'nim'                => $data['nim'],
+                'jurusan'            => $data['jurusan'],
+                'tingkat_pendidikan' => $data['tingkat_pendidikan'],
+                'asal'               => $data['institusi'],
+                'divisi'             => $data['divisi'],
+                'tanggal_mulai'      => $data['periode_mulai'],
+                'tanggal_selesai'    => $data['periode_selesai'],
+                'dokumen_path'       => $dokumenPath,
+                'ktm_ktp_path'       => $ktmKtpPath,
+                'status'             => 'pending',
             ]);
 
             // ── HITUNG HARI KERJA & BIAYA ──────────────────────────────────
@@ -99,5 +117,34 @@ class PendaftaranController extends Controller
         }
 
         return redirect()->route('tracking')->with('success', $msg);
+    }
+
+    /**
+     * Hitung estimasi hari kerja dan biaya tanpa menyimpan ke DB.
+     * Dipakai oleh form pendaftaran via AJAX untuk preview biaya di modal konfirmasi.
+     */
+    public function hitungBiayaPreview(Request $request)
+    {
+        $request->validate([
+            'tanggal_mulai'      => 'required|date',
+            'tanggal_selesai'    => 'required|date|after_or_equal:tanggal_mulai',
+            'tingkat_pendidikan' => 'nullable|string',
+        ]);
+
+        $hariKerja = HariLibur::hitungHariKerja(
+            $request->tanggal_mulai,
+            $request->tanggal_selesai
+        );
+
+        $tarif = TarifMagang::getTarif($request->tingkat_pendidikan);
+        $biaya = $hariKerja * $tarif;
+
+        return response()->json([
+            'hari_kerja'  => $hariKerja,
+            'tarif'       => $tarif,
+            'biaya'       => $biaya,
+            'biaya_fmt'   => 'Rp ' . number_format($biaya, 0, ',', '.'),
+            'tarif_fmt'   => 'Rp ' . number_format($tarif, 0, ',', '.'),
+        ]);
     }
 }

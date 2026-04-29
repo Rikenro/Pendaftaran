@@ -46,5 +46,7 @@ class DatabaseSeeder extends Seeder
             'unit_kerja' => 'Farmasi',
             'no_telepon' => '081234000002',
         ]);
+        // Tarif magang berdasarkan tingkat pendidikan
+        $this->call(TarifMagangSeeder::class);
     }
 }

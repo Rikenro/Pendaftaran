@@ -156,4 +156,91 @@ class PembimbingController extends Controller
 
         return back()->with('success', 'Absensi berhasil ditambahkan.');
     }
+
+    /**
+     * JSON endpoint: detail lengkap satu peserta (profil, info magang, absensi, laporan)
+     * Endpoint: GET /pembimbing/peserta/{peserta}/detail
+     */
+    public function pesertaDetail(Peserta $peserta)
+    {
+        $pembimbing = $this->getPembimbing();
+        // Pastikan peserta milik pembimbing yang login
+        if (!$pembimbing || $peserta->pembimbing_id !== $pembimbing->id) {
+            abort(403);
+        }
+
+        $peserta->load(['pendaftaran', 'absensi', 'dailyReports']);
+
+        // Absensi — ambil semua, hitung ringkasan, buat peta tanggal→status untuk kalender
+        $absensiAll  = $peserta->absensi()->orderBy('tanggal', 'desc')->get();
+        $absensiList = $absensiAll->take(20)->map(fn($a) => [
+            'tanggal'      => \Carbon\Carbon::parse($a->tanggal)->isoFormat('D MMM Y'),
+            'status'       => $a->status,
+            'waktu_masuk'  => $a->waktu_masuk  ? substr($a->waktu_masuk,  0, 5) : null,
+            'waktu_keluar' => $a->waktu_keluar ? substr($a->waktu_keluar, 0, 5) : null,
+            'keterangan'   => $a->keterangan,
+        ]);
+
+        // Buat absensi_json keyed by tanggal (format: YYYY-MM-DD) untuk kalender
+        $absensiJson = [];
+        foreach ($absensiAll as $a) {
+            $tgl = $a->tanggal instanceof \Carbon\Carbon
+                ? $a->tanggal->toDateString()
+                : \Carbon\Carbon::parse($a->tanggal)->toDateString();
+            $absensiJson[$tgl] = [
+                'status'       => $a->status,
+                'waktu_masuk'  => $a->waktu_masuk  ? substr($a->waktu_masuk,  0, 5) : null,
+                'waktu_keluar' => $a->waktu_keluar ? substr($a->waktu_keluar, 0, 5) : null,
+            ];
+        }
+
+        $totalHadir = $absensiAll->where('status', 'hadir')->count();
+        $totalIzin  = $absensiAll->whereIn('status', ['izin', 'sakit'])->count();
+        $totalAlpha = $absensiAll->where('status', 'alpha')->count();
+
+        // Daily Reports — ambil 10 terbaru
+        $laporanList = $peserta->dailyReports()
+            ->orderBy('tanggal', 'desc')
+            ->take(10)
+            ->get()
+            ->map(fn($l) => [
+                'id'      => $l->id,
+                'tanggal' => \Carbon\Carbon::parse($l->tanggal)->isoFormat('D MMM Y'),
+                'judul'   => $l->judul,
+                'isi'     => \Illuminate\Support\Str::limit($l->deskripsi_kegiatan, 120),
+            ]);
+
+        // Hitung hari kerja tersisa
+        $selesai   = \Carbon\Carbon::parse($peserta->tanggal_selesai);
+        $sisaHari  = max(0, now()->startOfDay()->diffInDays($selesai->startOfDay(), false));
+
+        return response()->json([
+            // Profil
+            'nama'               => $peserta->nama,
+            'nim'                => $peserta->nim,
+            'email'              => $peserta->email,
+            'asal'               => $peserta->asal,
+            'jurusan'            => $peserta->jurusan,
+            'divisi'             => $peserta->divisi,
+            'avatar_initial'     => strtoupper(substr($peserta->nama, 0, 1)),
+
+            // Info Magang
+            'tanggal_mulai'      => \Carbon\Carbon::parse($peserta->tanggal_mulai)->isoFormat('D MMMM Y'),
+            'tanggal_selesai'    => \Carbon\Carbon::parse($peserta->tanggal_selesai)->isoFormat('D MMMM Y'),
+            'tingkat_pendidikan' => $peserta->pendaftaran?->tingkat_pendidikan,
+            'hari_kerja'         => $peserta->pendaftaran?->hari_kerja,
+            'sisa_hari'          => $sisaHari,
+
+            // Statistik Absensi
+            'total_hadir'        => $totalHadir,
+            'total_izin'         => $totalIzin,
+            'total_alpha'        => $totalAlpha,
+            'total_laporan'      => $peserta->dailyReports()->count(),
+
+            // Data list
+            'absensi'            => $absensiList,
+            'absensi_json'       => $absensiJson,
+            'laporan'            => $laporanList,
+        ]);
+    }
 }

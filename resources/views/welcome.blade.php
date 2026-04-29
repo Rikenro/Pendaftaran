@@ -326,32 +326,8 @@
                         <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-xl hover:bg-primary-50 transition-colors group">
                             <div class="w-10 h-10 bg-primary-500 text-white rounded-lg flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition-transform">2</div>
                             <div>
-                                <h4 class="font-semibold text-gray-900">Curriculum Vitae (CV)</h4>
-                                <p class="text-sm text-gray-600 mt-1">CV terbaru dengan foto formal</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-xl hover:bg-primary-50 transition-colors group">
-                            <div class="w-10 h-10 bg-primary-500 text-white rounded-lg flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition-transform">3</div>
-                            <div>
-                                <h4 class="font-semibold text-gray-900">Fotokopi KTP/Kartu Pelajar</h4>
+                                <h4 class="font-semibold text-gray-900">Upload KTP/Kartu Pelajar</h4>
                                 <p class="text-sm text-gray-600 mt-1">Identitas diri yang masih berlaku</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-xl hover:bg-primary-50 transition-colors group">
-                            <div class="w-10 h-10 bg-primary-500 text-white rounded-lg flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition-transform">4</div>
-                            <div>
-                                <h4 class="font-semibold text-gray-900">Transkrip Nilai Terakhir</h4>
-                                <p class="text-sm text-gray-600 mt-1">Dari semester terakhir yang ditempuh</p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-xl hover:bg-primary-50 transition-colors group">
-                            <div class="w-10 h-10 bg-primary-500 text-white rounded-lg flex items-center justify-center font-bold shrink-0 group-hover:scale-110 transition-transform">5</div>
-                            <div>
-                                <h4 class="font-semibold text-gray-900">Pas Foto 3x4</h4>
-                                <p class="text-sm text-gray-600 mt-1">Background merah, terbaru</p>
                             </div>
                         </div>
                     </div>

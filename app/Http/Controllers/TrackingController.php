@@ -46,8 +46,9 @@ class TrackingController extends Controller
                 'tanggal_mulai'   => $p->tanggal_mulai?->format('Y-m-d'),
                 'tanggal_selesai' => $p->tanggal_selesai?->format('Y-m-d'),
                 'created_at'      => $p->created_at?->format('Y-m-d'),
-                'hari_kerja'      => $p->hari_kerja,
-                'biaya'           => $p->biaya,
+                'hari_kerja'         => $p->hari_kerja,
+                'biaya'              => $p->biaya,
+                'tingkat_pendidikan' => $p->tingkat_pendidikan,
                 'pembimbing' => $pembimbing ? [
                     'nama'       => $pembimbing->nama,
                     'unit_kerja' => $pembimbing->unit_kerja,
@@ -62,6 +63,7 @@ class TrackingController extends Controller
                     'payment_type'     => $pembayaran->payment_type,
                     'snap_token'       => $pembayaran->snap_token,
                     'bukti_pembayaran' => $pembayaran->bukti_pembayaran,
+                    'rejection_note'   => $pembayaran->rejection_note,
                 ] : null,
             ];
         })->toArray();

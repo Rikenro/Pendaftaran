@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Pendaftaran Magang — RSJ Tampan</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -515,6 +516,141 @@
 
   .sidebar { display: flex; flex-direction: column; gap: 1rem; animation: fadeUp 0.55s ease both; }
 
+  /* ── MODAL KONFIRMASI ─────────────────────────────── */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(15,31,46,0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1000;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 1.5rem;
+    overflow-y: auto;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .modal-box {
+    background: white;
+    border-radius: 20px;
+    width: 100%; max-width: 680px;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+    transform: scale(0.95) translateY(12px);
+    transition: transform 0.25s;
+    overflow: hidden;
+    margin: auto;
+    align-self: flex-start;
+  }
+  .modal-backdrop.open .modal-box { transform: scale(1) translateY(0); }
+
+  .modal-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-header-left { display: flex; align-items: center; gap: 10px; }
+  .modal-header-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-header-icon svg { width: 18px; height: 18px; }
+  .modal-title { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+  .modal-subtitle { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+  .modal-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--gray-100); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gray-600); font-size: 18px; line-height: 1;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--gray-200); }
+
+  .modal-body {
+    overflow-y: auto;
+    padding: 1.25rem 1.5rem;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+
+  .conf-card {
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .conf-card-head {
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-100);
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .conf-card-head-title {
+    font-size: 12px; font-weight: 700;
+    color: var(--teal-dark);
+    background: var(--teal-light);
+    padding: 3px 12px; border-radius: 99px;
+  }
+  .conf-divisi-badge {
+    font-size: 11px; font-weight: 600;
+    color: var(--gray-600);
+    background: var(--gray-100);
+    padding: 3px 10px; border-radius: 99px;
+    border: 1px solid var(--gray-200);
+  }
+
+  .conf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .conf-field {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-100);
+    border-right: 1px solid var(--gray-100);
+  }
+  .conf-field:nth-child(even) { border-right: none; }
+  .conf-field:nth-last-child(-n+2) { border-bottom: none; }
+  .conf-field:last-child:nth-child(odd) { grid-column: span 2; border-right: none; }
+  .conf-label { font-size: 10.5px; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+  .conf-value { font-size: 13px; font-weight: 600; color: var(--gray-900); }
+  .conf-value.mono { font-family: monospace; }
+
+  .biaya-box {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .biaya-left { display: flex; flex-direction: column; gap: 2px; }
+  .biaya-label { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.06em; }
+  .biaya-hari { font-size: 13px; color: rgba(255,255,255,0.85); }
+  .biaya-amount { font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.5px; }
+  .biaya-note { font-size: 10.5px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .biaya-loading { color: rgba(255,255,255,0.7); font-size: 13px; }
+
+  .total-bar {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .total-label { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+  .total-amount { font-size: 18px; font-weight: 800; color: var(--teal-dark); }
+
+  .modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--gray-100);
+    background: var(--gray-50);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .modal-note { font-size: 11.5px; color: var(--gray-400); }
+  .modal-note strong { color: var(--gray-600); }
+
   .info-card {
     background: white;
     border: 1px solid var(--gray-200);
@@ -626,7 +762,7 @@
 
     <!-- MAIN FORM -->
     <div>
-      <form method="POST" action="{{ route('pendaftaran.store') }}" enctype="multipart/form-data" id="mainForm">
+      <form method="POST" action="{{ route('pendaftaran.store') }}" enctype="multipart/form-data" id="mainForm" onsubmit="handleSubmit(event)">
         @csrf
 
         <div class="form-card">
@@ -699,11 +835,7 @@
           </div>
           <div class="req-item">
             <div class="req-dot"><svg viewBox="0 0 12 12" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg></div>
-            Fotokopi KTP / KTM
-          </div>
-          <div class="req-item">
-            <div class="req-dot"><svg viewBox="0 0 12 12" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg></div>
-            CV atau portofolio (opsional)
+            Foto KTP / KTM
           </div>
           <div class="req-item">
             <div class="req-dot"><svg viewBox="0 0 12 12" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6 5 9 10 3"/></svg></div>
@@ -756,15 +888,45 @@
 <!-- TOAST -->
 <div class="toast-wrap" id="toastWrap"></div>
 
+<!-- MODAL KONFIRMASI -->
+<div class="modal-backdrop" id="modalKonfirmasi" onclick="if(event.target===this)tutupModal()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <div class="modal-header-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Konfirmasi Pendaftaran</div>
+          <div class="modal-subtitle">Periksa kembali data sebelum mengirim</div>
+        </div>
+      </div>
+      <button class="modal-close" onclick="tutupModal()">×</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer">
+      <span class="modal-note">Data akan diverifikasi dalam <strong>2×24 jam</strong> kerja</span>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn-secondary" onclick="tutupModal()">← Kembali</button>
+        <button type="button" class="btn-primary" onclick="konfirmasiKirim()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          Konfirmasi &amp; Kirim
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 let entryCount = 0;
+// fileStore[idx] = { sp: [], ktm: [] }  — sp = surat pengantar, ktm = KTM/KTP
 const fileStore = {};
 const unitKerja = ['Keperawatan','Farmasi','IT & Sistem','Administrasi','Rekam Medis','Laboratorium','Gizi','Radiologi'];
 
 function addEntry(animated = true) {
   entryCount++;
   const idx = entryCount;
-  fileStore[idx] = [];
+  fileStore[idx] = { sp: [], ktm: [] };
 
   const wrap = document.getElementById('entriesList');
   const block = document.createElement('div');
@@ -786,7 +948,7 @@ function addEntry(animated = true) {
         <input type="text" name="peserta[${idx}][nama]" placeholder="Nama sesuai KTP/KTM" required>
       </div>
       <div class="field-col">
-        <label>Nim</label>
+        <label>Nim/NISN</label>
         <input type="text" name="peserta[${idx}][nim]" placeholder="Nomor Induk Mahasiswa" required>
       </div>
       <div class="field-col">
@@ -805,8 +967,19 @@ function addEntry(animated = true) {
         </select>
       </div>
       <div class="field-col">
+        <label>Tingkat Pendidikan</label>
+        <select name="peserta[${idx}][tingkat_pendidikan]" required>
+          <option value="">— Pilih tingkat pendidikan —</option>
+          <option value="SMA/SMK">SMA / SMK</option>
+          <option value="Diploma I-III">Diploma I – III</option>
+          <option value="Diploma IV/S1">Diploma IV / S1</option>
+          <option value="S2">S2 (Magister)</option>
+          <option value="S3">S3 (Doktor)</option>
+        </select>
+      </div>
+      <div class="field-col">
         <label>Asal Institusi</label>   
-        <input type="text" name="peserta[${idx}][institusi]" placeholder="Universitas / SMK" required>
+        <input type="text" name="peserta[${idx}][institusi]" placeholder="Universitas / SMK / Politeknik" required>
       </div>
       <div class="field-col">
         <label>Jurusan / Program Studi</label>
@@ -820,26 +993,57 @@ function addEntry(animated = true) {
         <label>Selesai Magang</label>
         <input type="date" name="peserta[${idx}][periode_selesai]" required>
       </div>
-      <div class="field-col span2">
-        <label>Upload Dokumen (PDF / JPG / PNG · maks 2MB · maks 5 file)</label>
-        <div class="upload-zone" id="zone-${idx}"
-          onclick="document.getElementById('file-${idx}').click()"
-          ondragover="onDragOver(event,${idx})"
-          ondragleave="onDragLeave(event,${idx})"
-          ondrop="onDrop(event,${idx})">
-          <div class="upload-icon-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
-              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
-            </svg>
+      <div class="field-col span2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <!-- SURAT PENGANTAR -->
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="font-size:11.5px;font-weight:700;color:var(--gray-600);letter-spacing:0.04em;text-transform:uppercase">
+            <svg style="width:12px;height:12px;stroke:var(--teal);vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Surat Pengantar Instansi
+          </label>
+          <div class="upload-zone" id="zone-sp-${idx}"
+            onclick="document.getElementById('file-sp-${idx}').click()"
+            ondragover="onDragOver(event,'sp',${idx})"
+            ondragleave="onDragLeave(event,'sp',${idx})"
+            ondrop="onDrop(event,'sp',${idx})">
+            <div class="upload-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+              </svg>
+            </div>
+            <span class="upload-title" style="font-size:12px">Klik atau seret file</span>
+            <span class="upload-sub">PDF · Maks 2MB</span>
+            <input type="file" id="file-sp-${idx}" name="peserta[${idx}][surat_pengantar][]"
+              multiple accept=".pdf,.jpg,.jpeg,.png"
+              onchange="handleFiles('sp',${idx}, this.files)">
           </div>
-          <span class="upload-title">Klik atau seret file ke sini</span>
-          <span class="upload-sub">PDF, JPG, PNG · Maks 2MB per file</span>
-          <input type="file" id="file-${idx}" name="peserta[${idx}][dokumen][]"
-            multiple accept=".pdf,.jpg,.jpeg,.png"
-            onchange="handleFiles(${idx}, this.files)">
+          <div class="file-list" id="flist-sp-${idx}"></div>
         </div>
-        <div class="file-list" id="flist-${idx}"></div>
+        <!-- KTM / KTP -->
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <label style="font-size:11.5px;font-weight:700;color:var(--gray-600);letter-spacing:0.04em;text-transform:uppercase">
+            <svg style="width:12px;height:12px;stroke:var(--teal);vertical-align:middle;margin-right:4px" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            KTM / KTP
+          </label>
+          <div class="upload-zone" id="zone-ktm-${idx}"
+            onclick="document.getElementById('file-ktm-${idx}').click()"
+            ondragover="onDragOver(event,'ktm',${idx})"
+            ondragleave="onDragLeave(event,'ktm',${idx})"
+            ondrop="onDrop(event,'ktm',${idx})">
+            <div class="upload-icon-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+              </svg>
+            </div>
+            <span class="upload-title" style="font-size:12px">Klik atau seret file</span>
+            <span class="upload-sub">PDF · Maks 2MB</span>
+            <input type="file" id="file-ktm-${idx}" name="peserta[${idx}][ktm_ktp][]"
+              multiple accept=".pdf,.jpg,.jpeg,.png"
+              onchange="handleFiles('ktm',${idx}, this.files)">
+          </div>
+          <div class="file-list" id="flist-ktm-${idx}"></div>
+        </div>
       </div>
     </div>
   `;
@@ -861,12 +1065,13 @@ function updateCount() {
   document.getElementById('countPill').textContent = n + (n === 1 ? ' peserta' : ' peserta');
 }
 
-function handleFiles(idx, files) {
-  const store = fileStore[idx] || [];
-  const remain = 5 - store.length;
+function handleFiles(type, idx, files) {
+  if (!fileStore[idx]) fileStore[idx] = { sp: [], ktm: [] };
+  const store = fileStore[idx][type] || [];
+  const remain = 3 - store.length;
   let added = 0;
   Array.from(files).forEach(f => {
-    if (added >= remain) { showToast('Maks 5 file per peserta.', 'danger'); return; }
+    if (added >= remain) { showToast('Maks 3 file per dokumen.', 'danger'); return; }
     if (!['application/pdf','image/jpeg','image/png','image/jpg'].includes(f.type)) {
       showToast(f.name + ': format tidak didukung.', 'danger'); return;
     }
@@ -875,14 +1080,15 @@ function handleFiles(idx, files) {
     }
     store.push(f); added++;
   });
-  fileStore[idx] = store;
-  renderFiles(idx);
+  fileStore[idx][type] = store;
+  renderFiles(type, idx);
 }
 
-function renderFiles(idx) {
-  const list = document.getElementById('flist-' + idx);
+function renderFiles(type, idx) {
+  const list = document.getElementById('flist-' + type + '-' + idx);
+  if (!list) return;
   list.innerHTML = '';
-  (fileStore[idx] || []).forEach((f, i) => {
+  ((fileStore[idx] || {})[type] || []).forEach((f, i) => {
     const isPdf = f.type === 'application/pdf';
     const size = f.size < 1024*1024 ? (f.size/1024).toFixed(1)+' KB' : (f.size/1024/1024).toFixed(1)+' MB';
     const item = document.createElement('div');
@@ -893,47 +1099,190 @@ function renderFiles(idx) {
         <div class="file-name">${f.name}</div>
         <div class="file-size">${size}</div>
       </div>
-      <button type="button" class="file-del" onclick="removeFile(${idx},${i})">×</button>
+      <button type="button" class="file-del" onclick="removeFile('${type}',${idx},${i})">×</button>
     `;
     list.appendChild(item);
   });
 }
 
-function removeFile(idx, i) { fileStore[idx].splice(i, 1); renderFiles(idx); }
+function removeFile(type, idx, i) {
+  if (fileStore[idx] && fileStore[idx][type]) {
+    fileStore[idx][type].splice(i, 1);
+    renderFiles(type, idx);
+  }
+}
 
-function onDragOver(e, idx) { e.preventDefault(); document.getElementById('zone-'+idx).classList.add('drag-over'); }
-function onDragLeave(e, idx) { document.getElementById('zone-'+idx).classList.remove('drag-over'); }
-function onDrop(e, idx) { e.preventDefault(); document.getElementById('zone-'+idx).classList.remove('drag-over'); handleFiles(idx, e.dataTransfer.files); }
+function onDragOver(e, type, idx) { e.preventDefault(); document.getElementById('zone-'+type+'-'+idx).classList.add('drag-over'); }
+function onDragLeave(e, type, idx) { document.getElementById('zone-'+type+'-'+idx).classList.remove('drag-over'); }
+function onDrop(e, type, idx) { e.preventDefault(); document.getElementById('zone-'+type+'-'+idx).classList.remove('drag-over'); handleFiles(type, idx, e.dataTransfer.files); }
 
+// ── MODAL KONFIRMASI ─────────────────────────────────────────────────────────
 function handleSubmit(e) {
+  e.preventDefault();
+
   const cards = document.querySelectorAll('.entry-block');
   let valid = true;
   cards.forEach(c => {
     c.querySelectorAll('input[required],select[required]').forEach(el => {
-      if (!el.value.trim()) { valid = false; el.style.borderColor = '#E24B4A'; el.focus(); }
+      if (!el.value.trim()) {
+        valid = false;
+        el.style.borderColor = '#E24B4A';
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       else el.style.borderColor = '';
     });
   });
   if (!document.getElementById('consent').checked) {
-    e.preventDefault();
     showToast('Centang persetujuan terlebih dahulu.', 'danger'); return;
   }
   if (!valid) {
-    e.preventDefault();
     showToast('Lengkapi semua field yang wajib diisi.', 'danger'); return;
   }
-  // Sync files from fileStore into actual hidden inputs using DataTransfer
+
+  // Kumpulkan data semua peserta
+  const pesertaList = [];
+  cards.forEach(c => {
+    const get = name => { const el = c.querySelector(`[name*="[${name}]"]`); return el ? el.value : ''; };
+    const getLabel = name => {
+      const el = c.querySelector(`[name*="[${name}]"]`);
+      if (!el) return '';
+      if (el.tagName === 'SELECT') return el.options[el.selectedIndex]?.text || el.value;
+      return el.value;
+    };
+    pesertaList.push({
+      nama: get('nama'), nim: get('nim'), email: get('email'),
+      no_hp: get('no_hp'), institusi: get('institusi'), jurusan: get('jurusan'),
+      tingkat_pendidikan: get('tingkat_pendidikan'),            // value DB, e.g. 'SMA/SMK'
+      tingkat_pendidikan_label: getLabel('tingkat_pendidikan'), // teks tampilan, e.g. 'SMA / SMK'
+      divisi: getLabel('divisi'),
+      periode_mulai: get('periode_mulai'), periode_selesai: get('periode_selesai'),
+      jml_sp: ((fileStore[c.id.replace('entry-', '')] || {}).sp || []).length,
+      jml_ktm: ((fileStore[c.id.replace('entry-', '')] || {}).ktm || []).length,
+    });
+  });
+
+  bukaModal(pesertaList);
+}
+
+async function bukaModal(list) {
+  const backdrop = document.getElementById('modalKonfirmasi');
+  const body = document.getElementById('modalBody');
+  backdrop.classList.add('open');
+  body.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--gray-400)">Menghitung estimasi biaya…</div>';
+
+  // Fetch biaya untuk semua peserta secara paralel
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+  const results = await Promise.all(list.map(async (p, i) => {
+    try {
+      const res = await fetch('{{ route("pendaftaran.hitung-biaya") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+        body: JSON.stringify({ tanggal_mulai: p.periode_mulai, tanggal_selesai: p.periode_selesai, tingkat_pendidikan: p.tingkat_pendidikan })
+      });
+      const data = await res.json();
+      return { ...p, hari_kerja: data.hari_kerja, biaya: data.biaya, biaya_fmt: data.biaya_fmt, tarif_fmt: data.tarif_fmt };
+    } catch { return { ...p, hari_kerja: '-', biaya: 0, biaya_fmt: 'Gagal dihitung', tarif_fmt: '-' }; }
+  }));
+
+  const fmt = val => 'Rp ' + Number(val).toLocaleString('id-ID');
+  const totalBiaya = results.reduce((s, r) => s + (Number(r.biaya) || 0), 0);
+  const formatTgl = d => { if(!d) return '-'; const [y,m,dd] = d.split('-'); const bln=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']; return `${+dd} ${bln[+m-1]} ${y}`; };
+
+  body.innerHTML = results.map((p, i) => `
+    <div class="conf-card">
+      <div class="conf-card-head">
+        <span class="conf-card-head-title">Peserta #${i + 1} — ${escHtml(p.nama)}</span>
+        <span class="conf-divisi-badge">${escHtml(p.divisi)}</span>
+      </div>
+      <div class="conf-grid">
+        <div class="conf-field">
+          <div class="conf-label">NIM / NIS</div>
+          <div class="conf-value mono">${escHtml(p.nim)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">No. HP / WA</div>
+          <div class="conf-value">${escHtml(p.no_hp)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">Email</div>
+          <div class="conf-value">${escHtml(p.email)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">Tingkat Pendidikan</div>
+          <div class="conf-value">${escHtml(p.tingkat_pendidikan_label || p.tingkat_pendidikan)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">Asal Institusi</div>
+          <div class="conf-value">${escHtml(p.institusi)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">Jurusan / Prodi</div>
+          <div class="conf-value">${escHtml(p.jurusan)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">Mulai Magang</div>
+          <div class="conf-value">${formatTgl(p.periode_mulai)}</div>
+        </div>
+        <div class="conf-field">
+          <div class="conf-label">Selesai Magang</div>
+          <div class="conf-value">${formatTgl(p.periode_selesai)}</div>
+        </div>
+        <div class="conf-field" style="border-bottom:none">
+          <div class="conf-label">Surat Pengantar</div>
+          <div class="conf-value">${p.jml_sp > 0 ? p.jml_sp + ' file dilampirkan' : '<span style="color:var(--gray-400);font-weight:500">Belum dilampirkan</span>'}</div>
+        </div>
+        <div class="conf-field" style="border-right:none;border-bottom:none">
+          <div class="conf-label">KTM / KTP</div>
+          <div class="conf-value">${p.jml_ktm > 0 ? p.jml_ktm + ' file dilampirkan' : '<span style="color:var(--gray-400);font-weight:500">Belum dilampirkan</span>'}</div>
+        </div>
+      </div>
+      <div style="padding:12px 14px;border-top:1px solid var(--gray-100)">
+        <div class="biaya-box">
+          <div class="biaya-left">
+            <span class="biaya-label">Estimasi Biaya Magang</span>
+            <span class="biaya-hari">${p.hari_kerja} hari kerja × ${p.tarif_fmt || 'Rp 10.000'}</span>
+            <span class="biaya-amount">${p.biaya_fmt}</span>
+            <span class="biaya-note">*Sudah dikurangi hari libur nasional</span>
+          </div>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h.01M2 9.5h20"/></svg>
+        </div>
+      </div>
+    </div>
+  `).join('') + `
+    <div class="total-bar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--teal-dark)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 15h.01M2 9.5h20"/></svg>
+        <span class="total-label">Total Estimasi Biaya${results.length > 1 ? ` (${results.length} peserta)` : ''}</span>
+      </div>
+      <span class="total-amount">${fmt(totalBiaya)}</span>
+    </div>`;
+}
+
+function tutupModal() {
+  document.getElementById('modalKonfirmasi').classList.remove('open');
+}
+
+function konfirmasiKirim() {
+  // Sync files — dua tipe upload per peserta
   Object.keys(fileStore).forEach(idx => {
-    const input = document.getElementById('file-' + idx);
-    if (input && fileStore[idx].length > 0) {
-      try {
-        const dt = new DataTransfer();
-        fileStore[idx].forEach(f => dt.items.add(f));
-        input.files = dt.files;
-      } catch(err) {}
+    const entry = fileStore[idx] || {};
+    // Surat Pengantar
+    const inputSp = document.getElementById('file-sp-' + idx);
+    if (inputSp && (entry.sp || []).length > 0) {
+      try { const dt = new DataTransfer(); entry.sp.forEach(f => dt.items.add(f)); inputSp.files = dt.files; } catch(err) {}
+    }
+    // KTM / KTP
+    const inputKtm = document.getElementById('file-ktm-' + idx);
+    if (inputKtm && (entry.ktm || []).length > 0) {
+      try { const dt = new DataTransfer(); entry.ktm.forEach(f => dt.items.add(f)); inputKtm.files = dt.files; } catch(err) {}
     }
   });
-  // Allow native form submit
+  tutupModal();
+  document.getElementById('mainForm').submit();
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function showToast(msg, type = '') {

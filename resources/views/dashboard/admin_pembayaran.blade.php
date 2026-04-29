@@ -67,10 +67,22 @@ tr:hover td { background: #f8fffe; }
 .badge-pending { background: #FEF3C7; color: #92400E; }
 .badge-failed { background: #FEE2E2; color: #991B1B; }
 .badge-cancelled { background: var(--gray-100); color: var(--gray-600); }
+.badge-rejected { background: #FEE2E2; color: #991B1B; }
 .btn-konfirmasi { padding: 6px 14px; background: linear-gradient(135deg, var(--teal), #0ea5e9); color: white; border: none; border-radius: 8px; font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
 .btn-konfirmasi:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn-tolak { padding: 6px 14px; background: #FEE2E2; color: #991B1B; border: none; border-radius: 8px; font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; margin-top: 4px; }
+.btn-tolak:hover { background: #FECACA; }
 .btn-bukti { padding: 5px 12px; background: var(--gray-100); color: var(--gray-600); border: none; border-radius: 8px; font-family: var(--font); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; }
 .btn-bukti:hover { background: var(--teal-light); color: var(--teal-dark); }
+/* MODAL TOLAK */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(3px);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;border-radius:20px;padding:2rem;width:460px;max-width:92vw;}
+.modal-box-title{font-size:16px;font-weight:800;margin-bottom:4px;}
+.modal-box-sub{font-size:13px;color:var(--gray-600);margin-bottom:1.25rem;}
+.modal-field label{font-size:11px;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.04em;display:block;margin-bottom:5px;}
+.modal-field textarea{width:100%;padding:10px 12px;border:1.5px solid var(--gray-200);border-radius:10px;font-family:var(--font);font-size:13px;resize:vertical;min-height:90px;outline:none;}
+.modal-field textarea:focus{border-color:var(--red);}
 .alert { padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 500; margin-bottom: 1.5rem; }
 .alert-success { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
 .alert-error { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
@@ -107,6 +119,10 @@ tr:hover td { background: #f8fffe; }
   <a href="{{ route('admin.pembayaran') }}" class="nav-item active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
     Pembayaran
+  </a>
+  <a href="{{ route('admin.hari-libur') }}" class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Hari Libur
   </a>
   <a href="{{ route('admin.akun') }}" class="nav-item">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
@@ -236,6 +252,7 @@ tr:hover td { background: #f8fffe; }
               <span class="badge badge-{{ $p->status }}">
                 @if($p->status === 'paid') ✓ Dibayar
                 @elseif($p->status === 'pending') ⏳ Menunggu
+                @elseif($p->status === 'rejected') ✗ Ditolak
                 @elseif($p->status === 'failed') ✗ Gagal
                 @else Dibatalkan
                 @endif
@@ -247,6 +264,8 @@ tr:hover td { background: #f8fffe; }
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                   Lihat
                 </a>
+              @elseif($p->status === 'rejected')
+                <span style="font-size:11px;color:#991B1B;font-weight:600;">— Dihapus —</span>
               @else
                 <span style="font-size:12px;color:var(--gray-400);">—</span>
               @endif
@@ -256,13 +275,26 @@ tr:hover td { background: #f8fffe; }
             </td>
             <td>
               @if(!$p->isPaid())
-                <form method="POST" action="{{ route('admin.pembayaran.konfirmasi', $p->id) }}" style="display:inline;">
-                  @csrf
-                  <button type="submit" class="btn-konfirmasi"
-                          onclick="return confirm('Konfirmasi pembayaran atas nama {{ $p->pendaftaran->nama ?? '' }}?')">
-                    ✓ Konfirmasi
-                  </button>
-                </form>
+                <div style="display:flex;flex-direction:column;gap:4px;">
+                  @if($p->bukti_pembayaran)
+                    {{-- Ada bukti: bisa konfirmasi atau tolak --}}
+                    <form method="POST" action="{{ route('admin.pembayaran.konfirmasi', $p->id) }}" style="margin:0;">
+                      @csrf
+                      <button type="submit" class="btn-konfirmasi" onclick="return confirm('Konfirmasi pembayaran atas nama {{ $p->pendaftaran->nama ?? '' }}?')" style="width:100%;">
+                        ✓ Konfirmasi
+                      </button>
+                    </form>
+                    <button class="btn-tolak" onclick="openTolakModal({{ $p->id }}, '{{ addslashes($p->pendaftaran->nama ?? '') }}')">
+                      ✗ Tolak Bukti
+                    </button>
+                  @elseif($p->status === 'rejected')
+                    {{-- Sudah ditolak, tampilkan catatan --}}
+                    <div style="font-size:11px;color:#991B1B;font-weight:600;margin-bottom:2px;">✗ Ditolak</div>
+                    <div style="font-size:11px;color:var(--gray-600);max-width:140px;">{{ Str::limit($p->rejection_note, 60) }}</div>
+                  @else
+                    <span style="font-size:12px;color:var(--gray-400);">Menunggu bukti</span>
+                  @endif
+                </div>
               @else
                 <span style="font-size:12px;color:#10B981;font-weight:600;">✓ Lunas</span>
               @endif
@@ -289,5 +321,51 @@ tr:hover td { background: #f8fffe; }
   </div>
 </div>
 
+{{-- MODAL TOLAK BUKTI --}}
+<div class="modal-overlay" id="tolakModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.25rem;">
+      <div style="width:40px;height:40px;background:#FEE2E2;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+      <div>
+        <div class="modal-box-title">Tolak Bukti Pembayaran</div>
+        <div class="modal-box-sub" id="tolakNamaSub">Peserta: —</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--gray-600);background:#FEF2F2;border-radius:10px;padding:12px 14px;margin-bottom:1rem;">
+      ⚠️ Setelah ditolak, bukti pembayaran akan dihapus dan peserta akan mendapat notifikasi untuk mengirim ulang.
+    </p>
+    <form method="POST" id="tolakForm" action="">
+      @csrf
+      <div class="modal-field" style="margin-bottom:1rem;">
+        <label>Alasan Penolakan <span style="color:var(--red)">*</span></label>
+        <textarea name="rejection_note" id="tolakNote" placeholder="Contoh: Bukti tidak terbaca / salah rekening / jumlah tidak sesuai..." required maxlength="500"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" style="padding:8px 18px;background:white;border:1.5px solid var(--gray-200);border-radius:9px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;" onclick="closeTolakModal()">Batal</button>
+        <button type="submit" style="padding:8px 18px;background:var(--red);color:white;border:none;border-radius:9px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;">
+          ✗ Tolak & Beritahu Peserta
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openTolakModal(id, nama) {
+  document.getElementById('tolakNamaSub').textContent = 'Peserta: ' + nama;
+  document.getElementById('tolakForm').action = '/admin/pembayaran/' + id + '/tolak';
+  document.getElementById('tolakNote').value = '';
+  document.getElementById('tolakModal').classList.add('open');
+}
+function closeTolakModal() {
+  document.getElementById('tolakModal').classList.remove('open');
+}
+document.getElementById('tolakModal').addEventListener('click', function(e) {
+  if (e.target === this) closeTolakModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTolakModal(); });
+</script>
 </body>
 </html>

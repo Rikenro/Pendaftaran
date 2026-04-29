@@ -11,7 +11,7 @@ class Pembayaran extends Model
     protected $fillable = [
         'pendaftaran_id', 'user_id', 'order_id', 'amount', 'status',
         'snap_token', 'payment_type', 'midtrans_response',
-        'bukti_pembayaran', 'paid_at',
+        'bukti_pembayaran', 'rejection_note', 'paid_at',
     ];
 
     protected $casts = [
@@ -38,6 +38,7 @@ class Pembayaran extends Model
             'pending'   => 'Belum Dibayar',
             'failed'    => 'Gagal',
             'cancelled' => 'Dibatalkan',
+            'rejected'  => 'Bukti Ditolak',
             default     => ucfirst($this->status),
         };
     }
@@ -46,5 +47,10 @@ class Pembayaran extends Model
     public function isPaid(): bool
     {
         return $this->status === 'paid';
+    }
+
+    public function isRejected(): bool
+    {
+        return $this->status === 'rejected';
     }
 }

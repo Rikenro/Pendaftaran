@@ -21,6 +21,7 @@ Route::get('/daftar', function () {
 })->name('daftar');
 
 Route::post('/daftar', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
+Route::post('/hitung-biaya', [PendaftaranController::class, 'hitungBiayaPreview'])->name('pendaftaran.hitung-biaya');
 
 Route::get('/tracking', [TrackingController::class, 'index'])->name('tracking');
 Route::post('/tracking/cek', [TrackingController::class, 'cekStatus'])->name('tracking.cek');
@@ -66,7 +67,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/pendaftar',                      [AdminController::class, 'pendaftar'])->name('pendaftar');
         Route::post('/terima/{id}',                   [AdminController::class, 'terima'])->name('terima');
         Route::post('/tolak/{id}',                    [AdminController::class, 'tolak'])->name('tolak');
-        Route::get('/pendaftar/{id}/dokumen',         [AdminController::class, 'downloadDokumen'])->name('pendaftar.dokumen');
+        Route::get('/pendaftar/{id}/dokumen',         [AdminController::class, 'viewDokumen'])->name('pendaftar.dokumen');
+        Route::get('/pendaftar/{id}/ktm-ktp',          [AdminController::class, 'viewKtmKtp'])->name('pendaftar.ktm-ktp');
         Route::post('/peserta/{id}/set-pembimbing',   [AdminController::class, 'setPembimbing'])->name('peserta.set-pembimbing');
 
         // Akun management
@@ -79,6 +81,13 @@ Route::middleware('auth')->group(function () {
         // Pembayaran management
         Route::get('/pembayaran',                     [PembayaranController::class, 'adminIndex'])->name('pembayaran');
         Route::post('/pembayaran/{id}/konfirmasi',    [PembayaranController::class, 'konfirmasi'])->name('pembayaran.konfirmasi');
+        Route::post('/pembayaran/{id}/tolak',         [PembayaranController::class, 'tolakBukti'])->name('pembayaran.tolak');
+
+        // Hari Libur management
+        Route::get('/hari-libur',                     [AdminController::class, 'hariLiburIndex'])->name('hari-libur');
+        Route::post('/hari-libur',                    [AdminController::class, 'hariLiburStore'])->name('hari-libur.store');
+        Route::put('/hari-libur/{id}',                [AdminController::class, 'hariLiburUpdate'])->name('hari-libur.update');
+        Route::delete('/hari-libur/{id}',             [AdminController::class, 'hariLiburDestroy'])->name('hari-libur.destroy');
     });
 
     // ── Pembimbing ───────────────────────────────────────────────────────────
@@ -89,6 +98,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/absensi',     [PembimbingController::class, 'storeAbsensi'])->name('absensi.store');
         Route::get('/daily-report', [PembimbingController::class, 'dailyReport'])->name('daily-report');
         Route::get('/daily-report/{report}', [PembimbingController::class, 'showReport'])->name('daily-report.show');
+        Route::get('/peserta/{peserta}/detail', [PembimbingController::class, 'pesertaDetail'])->name('peserta.detail');
     });
 
     // ── Peserta ───────────────────────────────────────────────────────────────

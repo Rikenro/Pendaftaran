@@ -53,6 +53,17 @@ class PembayaranController extends Controller
         // Buat order ID unik baru (timestamp baru setiap request baru)
         $orderId = 'MAGANG-' . $pendaftaran->id . '-' . time();
 
+        // Hitung tarif per hari dari total biaya yang sudah tersimpan di DB
+        // (sudah sesuai tingkat pendidikan saat pendaftaran diterima)
+        $tarifPerHari = ($pendaftaran->hari_kerja > 0)
+            ? (int) round($pendaftaran->biaya / $pendaftaran->hari_kerja)
+            : (int) $pendaftaran->biaya;
+
+        $namaItem = 'Biaya Magang ' . $pendaftaran->hari_kerja . ' Hari Kerja';
+        if ($pendaftaran->tingkat_pendidikan) {
+            $namaItem .= ' (' . $pendaftaran->tingkat_pendidikan . ')';
+        }
+
         // Parameter transaksi Midtrans
         $params = [
             'transaction_details' => [
@@ -66,14 +77,14 @@ class PembayaranController extends Controller
             ],
             'item_details' => [
                 [
-                    'id' => 'MAGANG-' . $pendaftaran->id,
-                    'price' => config('midtrans.tarif_per_hari'),
+                    'id'       => 'MAGANG-' . $pendaftaran->id,
+                    'price'    => $tarifPerHari,
                     'quantity' => $pendaftaran->hari_kerja,
-                    'name' => 'Biaya Magang ' . $pendaftaran->hari_kerja . ' Hari Kerja',
+                    'name'     => $namaItem,
                 ],
             ],
             'expiry' => [
-                'unit' => 'day',
+                'unit'     => 'day',
                 'duration' => 1,
             ],
         ];
@@ -111,36 +122,55 @@ class PembayaranController extends Controller
      */
     public function uploadBukti(Request $request, $id)
     {
+        // Deteksi AJAX / JSON request
+        $isAjax = $request->ajax() || $request->wantsJson() || $request->header('X-Requested-With') === 'XMLHttpRequest';
+
         $request->validate([
             'bukti_pembayaran' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
         ], [
             'bukti_pembayaran.required' => 'File bukti pembayaran wajib diunggah.',
-            'bukti_pembayaran.mimes' => 'Format file harus JPG, PNG, atau PDF.',
-            'bukti_pembayaran.max' => 'Ukuran file maksimal 5 MB.',
+            'bukti_pembayaran.mimes'    => 'Format file harus JPG, PNG, atau PDF.',
+            'bukti_pembayaran.max'      => 'Ukuran file maksimal 5 MB.',
         ]);
 
         $pendaftaran = Pendaftaran::with('pembayaran')->findOrFail($id);
 
         if ($pendaftaran->status !== 'accepted') {
+            if ($isAjax) return response()->json(['success' => false, 'message' => 'Pendaftaran belum diterima.'], 422);
             return back()->with('error', 'Pendaftaran belum diterima.');
         }
 
         // Buat atau ambil record pembayaran
         $pembayaran = $pendaftaran->pembayaran ?? Pembayaran::create([
             'pendaftaran_id' => $pendaftaran->id,
-            'user_id' => $pendaftaran->peserta?->user_id,
-            'order_id' => 'BUKTI-' . $pendaftaran->id . '-' . time(),
-            'amount' => $pendaftaran->biaya ?? 0,
-            'status' => 'pending',
+            'user_id'        => $pendaftaran->peserta?->user_id,
+            'order_id'       => 'BUKTI-' . $pendaftaran->id . '-' . time(),
+            'amount'         => $pendaftaran->biaya ?? 0,
+            'status'         => 'pending',
         ]);
 
-        // Hapus bukti lama jika ada
+        // Hapus bukti lama
         if ($pembayaran->bukti_pembayaran) {
             Storage::disk('public')->delete($pembayaran->bukti_pembayaran);
         }
 
         $path = $request->file('bukti_pembayaran')->store('bukti_pembayaran', 'public');
-        $pembayaran->update(['bukti_pembayaran' => $path]);
+        $pembayaran->update([
+            'bukti_pembayaran' => $path,
+            'status'           => 'pending',   // reset ke pending setelah upload ulang
+            'rejection_note'   => null,         // hapus catatan penolakan lama
+        ]);
+
+        $previewUrl = asset('storage/' . $path);
+
+        if ($isAjax) {
+            return response()->json([
+                'success'     => true,
+                'message'     => 'Bukti pembayaran berhasil diunggah. Admin akan segera memverifikasi.',
+                'preview_url' => $previewUrl,
+                'file_name'   => basename($path),
+            ]);
+        }
 
         return back()->with('success', 'Bukti pembayaran berhasil diunggah! Admin akan segera memverifikasi.');
     }
@@ -158,12 +188,45 @@ class PembayaranController extends Controller
         }
 
         $pembayaran->update([
-            'status' => 'paid',
-            'paid_at' => now(),
-            'snap_token' => null,
+            'status'         => 'paid',
+            'paid_at'        => now(),
+            'snap_token'     => null,
+            'rejection_note' => null,
         ]);
 
         return back()->with('success', "Pembayaran atas nama {$pembayaran->pendaftaran->nama} berhasil dikonfirmasi.");
+    }
+
+    /**
+     * Admin: tolak bukti pembayaran peserta.
+     * Endpoint: POST /admin/pembayaran/{id}/tolak
+     */
+    public function tolakBukti(Request $request, $id)
+    {
+        $request->validate([
+            'rejection_note' => 'required|string|max:500',
+        ], [
+            'rejection_note.required' => 'Alasan penolakan wajib diisi.',
+        ]);
+
+        $pembayaran = Pembayaran::with('pendaftaran')->findOrFail($id);
+
+        if ($pembayaran->isPaid()) {
+            return back()->with('error', 'Pembayaran ini sudah dikonfirmasi, tidak dapat ditolak.');
+        }
+
+        $pembayaran->update([
+            'status'           => 'rejected',
+            'rejection_note'   => $request->rejection_note,
+            'bukti_pembayaran' => null,   // hapus bukti yang salah
+        ]);
+
+        // Hapus file bukti lama
+        if ($pembayaran->bukti_pembayaran) {
+            Storage::disk('public')->delete($pembayaran->bukti_pembayaran);
+        }
+
+        return back()->with('success', "Bukti pembayaran {$pembayaran->pendaftaran->nama} telah ditolak. Peserta akan mendapat notifikasi.");
     }
 
     /**

@@ -107,6 +107,14 @@ tr:hover td{background:var(--gray-50);}
 
 @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;}
+.pg-btn{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border-radius:8px;font-family:var(--font);font-size:13px;font-weight:600;text-decoration:none;border:1.5px solid var(--gray-200);color:var(--gray-600);background:white;transition:all 0.15s;white-space:nowrap;}
+.pg-btn:hover{border-color:var(--teal-mid);color:var(--teal-dark);background:var(--teal-light);}
+.pg-btn.active{background:var(--teal);border-color:var(--teal);color:white;pointer-events:none;}
+.pg-btn.disabled{opacity:0.38;pointer-events:none;}
+.pg-dots{padding:0 6px;color:var(--gray-400);font-size:13px;}
 </style>
 </head>
 <body>
@@ -129,6 +137,10 @@ tr:hover td{background:var(--gray-50);}
   <a href="{{ route('admin.pembayaran') }}" class="nav-item">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
     Pembayaran
+  </a>
+  <a href="{{ route('admin.hari-libur') }}" class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Hari Libur
   </a>
   <a href="{{ route('admin.akun') }}" class="nav-item active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
@@ -245,8 +257,36 @@ tr:hover td{background:var(--gray-50);}
         </tbody>
       </table>
       @if($users->hasPages())
-        <div style="padding:1rem 1.5rem;display:flex;justify-content:center;border-top:1px solid var(--gray-100);">
-          {{ $users->links() }}
+        <div style="padding:1rem 1.5rem;border-top:1px solid var(--gray-100);">
+          <nav class="pagination">
+            {{-- Prev --}}
+            @if($users->onFirstPage())
+              <span class="pg-btn disabled">‹ Prev</span>
+            @else
+              <a class="pg-btn" href="{{ $users->previousPageUrl() }}">‹ Prev</a>
+            @endif
+
+            {{-- Page numbers --}}
+            @foreach($users->getUrlRange(1, $users->lastPage()) as $page => $url)
+              @if($page == $users->currentPage())
+                <span class="pg-btn active">{{ $page }}</span>
+              @elseif($page == 1 || $page == $users->lastPage() || abs($page - $users->currentPage()) <= 2)
+                <a class="pg-btn" href="{{ $url }}">{{ $page }}</a>
+              @elseif(abs($page - $users->currentPage()) == 3)
+                <span class="pg-dots">…</span>
+              @endif
+            @endforeach
+
+            {{-- Next --}}
+            @if($users->hasMorePages())
+              <a class="pg-btn" href="{{ $users->nextPageUrl() }}">Next ›</a>
+            @else
+              <span class="pg-btn disabled">Next ›</span>
+            @endif
+          </nav>
+          <div style="text-align:center;font-size:12px;color:var(--gray-400);margin-top:8px;">
+            Menampilkan {{ $users->firstItem() }}–{{ $users->lastItem() }} dari {{ $users->total() }} akun
+          </div>
         </div>
       @endif
     </div>
