@@ -16,6 +16,23 @@ class PembimbingController extends Controller
         return Auth::user()->pembimbing;
     }
 
+    /**
+     * Hitung jumlah peserta yang sudah selesai periode magang
+     * tapi belum dikonfirmasi selesai oleh pembimbing.
+     */
+    private function getJumlahMenungguVerifikasi($pembimbing): int
+    {
+        if (!$pembimbing) return 0;
+
+        $today = now()->toDateString();
+
+        return $pembimbing->peserta()
+            ->with('pendaftaran')
+            ->whereHas('pendaftaran', fn($q) => $q->where('status', '!=', 'selesai'))
+            ->where('tanggal_selesai', '<=', $today)
+            ->count();
+    }
+
     public function dashboard()
     {
         $pembimbing = $this->getPembimbing();
@@ -35,29 +52,45 @@ class PembimbingController extends Controller
             ->where('tanggal', $today)
             ->get();
 
-        return view('dashboard.pembimbing', compact('pembimbing', 'pesertaList', 'stats', 'absensiHariIni'));
+        return view('dashboard.pembimbing', compact(
+            'pembimbing', 'pesertaList', 'stats', 'absensiHariIni'
+        ) + ['jumlahMenungguVerifikasi' => $this->getJumlahMenungguVerifikasi($pembimbing)]);
     }
 
     public function peserta()
     {
         $pembimbing = $this->getPembimbing();
-        $peserta = $pembimbing ? $pembimbing->peserta()->orderBy('nama')->get() : collect();
+        $peserta = $pembimbing
+            ? $pembimbing->peserta()->with('pendaftaran')->orderBy('nama')->get()
+            : collect();
 
-        return view('dashboard.pembimbing_peserta', compact('pembimbing', 'peserta'));
+        return view('dashboard.pembimbing_peserta', compact('pembimbing', 'peserta')
+            + ['jumlahMenungguVerifikasi' => $this->getJumlahMenungguVerifikasi($pembimbing)]);
     }
 
     public function absensi()
     {
         $pembimbing = $this->getPembimbing();
-        $pesertaIds = $pembimbing ? $pembimbing->peserta->pluck('id') : collect();
-        $pesertaList = $pembimbing ? $pembimbing->peserta()->orderBy('nama')->get() : collect();
+
+        // Semua ID peserta bimbingan (untuk menampilkan rekap absensi)
+        $allPesertaIds = $pembimbing ? $pembimbing->peserta->pluck('id') : collect();
+
+        // Hanya peserta aktif (status != selesai) — untuk dropdown tambah absensi
+        $pesertaList = $pembimbing
+            ? $pembimbing->peserta()
+                ->with('pendaftaran')
+                ->whereHas('pendaftaran', fn($q) => $q->where('status', '!=', 'selesai'))
+                ->orderBy('nama')
+                ->get()
+            : collect();
 
         $absensi = Absensi::with('peserta')
-            ->whereIn('peserta_id', $pesertaIds)
+            ->whereIn('peserta_id', $allPesertaIds)
             ->orderBy('tanggal', 'desc')
             ->paginate(20);
 
-        return view('dashboard.pembimbing_absensi', compact('pembimbing', 'absensi', 'pesertaList'));
+        return view('dashboard.pembimbing_absensi', compact('pembimbing', 'absensi', 'pesertaList')
+            + ['jumlahMenungguVerifikasi' => $this->getJumlahMenungguVerifikasi($pembimbing)]);
     }
 
     public function dailyReport(Request $request)
@@ -87,7 +120,7 @@ class PembimbingController extends Controller
 
         return view('dashboard.pembimbing_report', compact(
             'pembimbing', 'laporan', 'pesertaList', 'filter', 'selectedPeserta'
-        ));
+        ) + ['jumlahMenungguVerifikasi' => $this->getJumlahMenungguVerifikasi($pembimbing)]);
     }
 
     public function showReport(DailyReport $report)
@@ -214,6 +247,19 @@ class PembimbingController extends Controller
         $selesai   = \Carbon\Carbon::parse($peserta->tanggal_selesai);
         $sisaHari  = max(0, now()->startOfDay()->diffInDays($selesai->startOfDay(), false));
 
+        // Cek apakah tombol konfirmasi selesai bisa ditampilkan:
+        // Kondisi: (hari ini >= tanggal selesai ATAU peserta sudah checkout di hari terakhir)
+        //          DAN status belum 'selesai'
+        $tanggalSelesaiStr = \Carbon\Carbon::parse($peserta->tanggal_selesai)->toDateString();
+        $today             = now()->toDateString();
+        $checkoutTerakhir  = $peserta->absensi()
+            ->where('tanggal', $tanggalSelesaiStr)
+            ->whereNotNull('waktu_keluar')
+            ->exists();
+        $statusPendaftaran = $peserta->pendaftaran?->status;
+        $bisaKonfirmasi    = ($today >= $tanggalSelesaiStr || $checkoutTerakhir)
+                          && $statusPendaftaran !== 'selesai';
+
         return response()->json([
             // Profil
             'nama'               => $peserta->nama,
@@ -231,6 +277,11 @@ class PembimbingController extends Controller
             'hari_kerja'         => $peserta->pendaftaran?->hari_kerja,
             'sisa_hari'          => $sisaHari,
 
+            // Status
+            'status_pendaftaran' => $statusPendaftaran,
+            'bisa_konfirmasi'    => $bisaKonfirmasi,
+            'peserta_id'         => $peserta->id,
+
             // Statistik Absensi
             'total_hadir'        => $totalHadir,
             'total_izin'         => $totalIzin,
@@ -241,6 +292,34 @@ class PembimbingController extends Controller
             'absensi'            => $absensiList,
             'absensi_json'       => $absensiJson,
             'laporan'            => $laporanList,
+        ]);
+    }
+
+    /**
+     * Konfirmasi bahwa peserta telah selesai magang.
+     * Endpoint: POST /pembimbing/peserta/{peserta}/selesai
+     */
+    public function konfirmasiSelesai(Peserta $peserta)
+    {
+        $pembimbing = $this->getPembimbing();
+        if (!$pembimbing || $peserta->pembimbing_id !== $pembimbing->id) {
+            abort(403);
+        }
+
+        $pendaftaran = $peserta->pendaftaran;
+        if (!$pendaftaran) {
+            return response()->json(['success' => false, 'message' => 'Data pendaftaran tidak ditemukan.'], 404);
+        }
+
+        if ($pendaftaran->status === 'selesai') {
+            return response()->json(['success' => false, 'message' => 'Status sudah selesai.']);
+        }
+
+        $pendaftaran->update(['status' => 'selesai']);
+
+        return response()->json([
+            'success' => true,
+            'message' => "Magang {$peserta->nama} telah dikonfirmasi selesai.",
         ]);
     }
 }

@@ -872,6 +872,25 @@
     .bukti-rejected-note{font-size:12.5px;color:#7F1D1D;background:rgba(255,255,255,0.6);border-radius:8px;padding:8px 12px;border-left:3px solid #F87171;font-style:italic;}
     .bukti-rejected-sub{font-size:12px;color:#991B1B;margin-top:8px;font-weight:500;}
 
+    /* BELUM MULAI / SELESAI BANNER */
+    .magang-locked-card{border-radius:20px;padding:1.75rem;margin-bottom:1.5rem;animation:fadeUp 0.4s ease both;display:flex;align-items:flex-start;gap:16px;}
+    .magang-locked-card.belum{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1.5px solid #BFDBFE;}
+    .magang-locked-card.selesai{background:linear-gradient(135deg,#F0FDF4,#DCFCE7);border:1.5px solid #A7F3D0;}
+    .magang-locked-card.menunggu{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1.5px solid #FDE68A;}
+    .mlc-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:24px;}
+    .magang-locked-card.belum .mlc-icon{background:#BFDBFE;}
+    .magang-locked-card.selesai .mlc-icon{background:#A7F3D0;}
+    .magang-locked-card.menunggu .mlc-icon{background:#FDE68A;}
+    .mlc-title{font-size:17px;font-weight:800;margin-bottom:4px;}
+    .magang-locked-card.belum .mlc-title{color:#1E3A8A;}
+    .magang-locked-card.selesai .mlc-title{color:#065F46;}
+    .magang-locked-card.menunggu .mlc-title{color:#92400E;}
+    .mlc-sub{font-size:13px;line-height:1.5;}
+    .magang-locked-card.belum .mlc-sub{color:#1D4ED8;}
+    .magang-locked-card.selesai .mlc-sub{color:#047857;}
+    .magang-locked-card.menunggu .mlc-sub{color:#B45309;}
+    .absensi-disabled{opacity:0.45;pointer-events:none;filter:grayscale(0.3);}
+
     /* TOAST NOTIFICATION */
     .toast-container{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:10px;pointer-events:none;}
     .toast{background:white;border-radius:14px;padding:14px 18px;box-shadow:0 8px 30px rgba(0,0,0,0.15);display:flex;align-items:flex-start;gap:12px;min-width:280px;max-width:360px;pointer-events:all;transform:translateX(120%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);border-left:4px solid transparent;}
@@ -890,11 +909,129 @@
     .toast-close:hover{color:var(--gray-900);}
     .upload-btn-spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:uploadSpin 0.6s linear infinite;vertical-align:middle;}
     @keyframes uploadSpin{to{transform:rotate(360deg);}}
+
+    /* TOMBOL DOWNLOAD SERTIFIKAT */
+    .btn-sertifikat{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:11px 22px;
+      background:linear-gradient(135deg,#059669,#047857);
+      color:white;border:none;border-radius:12px;
+      font-family:var(--font);font-size:13px;font-weight:700;
+      cursor:pointer;text-decoration:none;
+      transition:all 0.2s;
+      box-shadow:0 4px 14px rgba(5,150,105,0.35);
+      margin-top:10px;
+    }
+    .btn-sertifikat:hover{opacity:0.88;transform:translateY(-1px);}
+    .btn-sertifikat svg{width:16px;height:16px;stroke:white;flex-shrink:0;}
+
+    /* ── MOBILE OVERLAY ── */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,31,46,0.55);
+      z-index: 99;
+      backdrop-filter: blur(2px);
+    }
+    .sidebar-overlay.open { display: block; }
+
+    /* Hamburger button in topbar */
+    .topbar-hamburger {
+      display: none;
+      background: none;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--gray-600);
+      flex-shrink: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      body { display: block; }
+
+      /* Sidebar becomes slide-in drawer */
+      .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+        z-index: 200;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      /* Main fills full width */
+      .main {
+        margin-left: 0;
+      }
+
+      /* Topbar */
+      .topbar {
+        padding: 0 1rem;
+        gap: 10px;
+      }
+      .topbar-hamburger { display: flex; }
+      .topbar-title { font-size: 15px; }
+      .topbar-time { display: none; }
+
+      /* Content padding */
+      .content { padding: 1rem; }
+
+      /* Stats grid: 2 columns on mobile */
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      /* Two-column grid becomes single column */
+      .grid2 {
+        grid-template-columns: 1fr;
+      }
+
+      /* Absensi card */
+      .absensi-card { padding: 1.25rem; }
+      .ac-top { flex-direction: column; gap: 6px; }
+      .ac-actions { flex-direction: column; }
+      .btn-checkin, .btn-checkout {
+        width: 100%;
+        justify-content: center;
+      }
+
+      /* Info banner wraps */
+      .info-banner { font-size: 12px; flex-wrap: wrap; }
+
+      /* magang locked card */
+      .magang-locked-card { flex-direction: column; gap: 10px; }
+      .mlc-icon { width: 40px; height: 40px; font-size: 20px; }
+      .btn-sertifikat { width: 100%; justify-content: center; }
+
+      /* Payment card */
+      .payment-card-header { flex-wrap: wrap; gap: 6px; }
+      .fee-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+
+      /* Toast position */
+      .toast-container { right: 10px; left: 10px; }
+      .toast { min-width: unset; }
+
+      /* Page header */
+      .page-title { font-size: 18px; }
+    }
+
+    @media (max-width: 400px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 
 <body>
-  <nav class="sidebar">
+  <!-- Mobile sidebar overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <nav class="sidebar" id="sidebar">
     <div class="sidebar-brand">
       <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"
           stroke-linecap="round" stroke-linejoin="round">
@@ -948,6 +1085,9 @@
 
   <div class="main">
     <div class="topbar">
+      <button class="topbar-hamburger" id="sidebarToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
       <div class="topbar-title">Dashboard Peserta</div>
       <div class="topbar-time" id="liveClock"></div>
     </div>
@@ -979,7 +1119,53 @@
       </div>
 
       <!-- ABSENSI CARD -->
-      <div class="absensi-card">
+      {{-- ── BANNER MAGANG BELUM MULAI ── --}}
+      @if($magangBelumMulai)
+        <div class="magang-locked-card belum">
+          <div class="mlc-icon">⏳</div>
+          <div>
+            <div class="mlc-title">Magang Belum Dimulai</div>
+            <div class="mlc-sub">
+              Periode magang Anda dimulai pada <strong>{{ \Carbon\Carbon::parse($tanggalMulai)->translatedFormat('d F Y') }}</strong>.<br>
+              Saat ini Anda hanya bisa melakukan pembayaran. Check-in, check-out, dan daily report akan tersedia setelah tanggal mulai.
+            </div>
+          </div>
+        </div>
+      @endif
+
+      {{-- ── BANNER MAGANG SELESAI ── --}}
+      @if($magangSelesai)
+        <div class="magang-locked-card selesai">
+          <div class="mlc-icon">🎓</div>
+          <div style="flex:1;">
+            <div class="mlc-title">Magang Telah Selesai!</div>
+            <div class="mlc-sub">
+              Selamat! Pembimbing telah mengkonfirmasi bahwa magang Anda telah selesai pada <strong>{{ \Carbon\Carbon::parse($tanggalSelesai)->translatedFormat('d F Y') }}</strong>.<br>
+              Terima kasih telah mengikuti program magang di RSJ Tampan.
+            </div>
+            <a href="{{ route('peserta.sertifikat') }}" class="btn-sertifikat">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Unduh Sertifikat Magang (PDF)
+            </a>
+          </div>
+        </div>
+      @elseif($sudahCheckoutHariTerakhir)
+        <div class="magang-locked-card menunggu">
+          <div class="mlc-icon">🏁</div>
+          <div>
+            <div class="mlc-title">Menunggu Konfirmasi Pembimbing</div>
+            <div class="mlc-sub">
+              Selamat! Anda telah menyelesaikan hari terakhir magang. Pembimbing Anda akan segera mengkonfirmasi penyelesaian magang Anda.
+            </div>
+          </div>
+        </div>
+      @endif
+
+      <div class="absensi-card{{ $magangBelumMulai || $magangSelesai ? ' absensi-disabled' : '' }}">
         <div class="ac-top">
           <div>
             <div class="ac-date">{{ now()->isoFormat('dddd, D MMMM Y') }}</div>
@@ -1020,7 +1206,23 @@
         </div>
 
         <div class="ac-actions">
-          @if(!$absensiHariIni)
+          @if($magangBelumMulai)
+            <button class="btn-checkin btn-disabled" disabled title="Magang belum dimulai">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Terkunci — Belum Mulai
+            </button>
+          @elseif($magangSelesai)
+            <button class="btn-checkin btn-disabled" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              Magang Selesai
+            </button>
+          @elseif(!$absensiHariIni)
             <form method="POST" action="{{ route('peserta.check-in') }}">
               @csrf
               <button type="submit" class="btn-checkin">
@@ -1615,6 +1817,28 @@
         });
       });
     }
+
+    // ── MOBILE SIDEBAR TOGGLE ──
+    const sidebar      = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const sidebarToggle  = document.getElementById('sidebarToggle');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      sidebarOverlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      sidebarOverlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    sidebarToggle.addEventListener('click', openSidebar);
+    sidebarOverlay.addEventListener('click', closeSidebar);
+    // Close sidebar when a nav-item is clicked (navigate)
+    sidebar.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', closeSidebar);
+    });
   </script>
 
 </body>

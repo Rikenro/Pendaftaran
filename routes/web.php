@@ -16,9 +16,7 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::get('/daftar', function () {
-    return view('daftar');
-})->name('daftar');
+Route::get('/daftar', [PendaftaranController::class, 'index'])->name('daftar');
 
 Route::post('/daftar', [PendaftaranController::class, 'store'])->name('pendaftaran.store');
 Route::post('/hitung-biaya', [PendaftaranController::class, 'hitungBiayaPreview'])->name('pendaftaran.hitung-biaya');
@@ -99,6 +97,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/daily-report', [PembimbingController::class, 'dailyReport'])->name('daily-report');
         Route::get('/daily-report/{report}', [PembimbingController::class, 'showReport'])->name('daily-report.show');
         Route::get('/peserta/{peserta}/detail', [PembimbingController::class, 'pesertaDetail'])->name('peserta.detail');
+        Route::post('/peserta/{peserta}/selesai', [PembimbingController::class, 'konfirmasiSelesai'])->name('peserta.selesai');
     });
 
     // ── Peserta ───────────────────────────────────────────────────────────────
@@ -109,6 +108,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/daily-report',       [PesertaController::class, 'dailyReport'])->name('daily-report');
         Route::post('/daily-report',      [PesertaController::class, 'storeDailyReport'])->name('daily-report.store');
         Route::get('/daily-report/{report}', [PesertaController::class, 'showDailyReport'])->name('daily-report.show');
+        Route::get('/sertifikat',    [PesertaController::class, 'downloadSertifikat'])->name('sertifikat');
         // Upload bukti pembayaran dari dashboard peserta
         Route::post('/pembayaran/{id}/bukti', [PembayaranController::class, 'uploadBukti'])->name('pembayaran.bukti');
     });

@@ -96,9 +96,34 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 @keyframes spin{to{transform:rotate(360deg);}}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#E24B4A;color:white;font-size:10px;font-weight:800;line-height:1;margin-left:auto;animation:badgePop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;}
+@keyframes badgePop{from{opacity:0;transform:scale(0.5);}to{opacity:1;transform:scale(1);}}
+/* ── RESPONSIVE ── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,31,46,0.5);backdrop-filter:blur(2px);z-index:99;opacity:0;transition:opacity 0.3s;}
+.sidebar-overlay.open{display:block;opacity:1;}
+.menu-btn{display:none;background:none;border:none;color:var(--gray-900);cursor:pointer;padding:6px;margin-right:12px;border-radius:6px;align-items:center;justify-content:center;}
+.menu-btn:hover{background:var(--gray-100);}
+@media (max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .menu-btn{display:flex;}
+  .topbar{padding:0 1.25rem;}
+  .content{padding:1.5rem 1.25rem;}
+}
+@media (max-width:576px){
+  .filter-bar{flex-direction:column;align-items:stretch;}
+  .filter-group{width:100%;}
+  .filter-select,.filter-input{width:100%;min-width:0;}
+  .filter-actions{width:100%;justify-content:flex-end;}
+  .rc-header{flex-direction:column;}
+  .rc-date{align-self:flex-start;}
+}
+@media (min-width:993px){.menu-btn{display:none;}}
 </style>
 </head>
 <body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 <nav class="sidebar">
   <div class="sidebar-brand">
     <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
@@ -106,7 +131,12 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
   </div>
   <span class="sidebar-label">Menu</span>
   <a href="{{ route('pembimbing.dashboard') }}" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Dashboard</a>
-  <a href="{{ route('pembimbing.peserta') }}" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Peserta Bimbingan</a>
+  <a href="{{ route('pembimbing.peserta') }}" class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Peserta Bimbingan
+    @if($jumlahMenungguVerifikasi > 0)
+      <span class="nav-badge" title="{{ $jumlahMenungguVerifikasi }} peserta menunggu verifikasi selesai">{{ $jumlahMenungguVerifikasi }}</span>
+    @endif
+  </a>
   <a href="{{ route('pembimbing.absensi') }}" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Rekap Absensi</a>
   <a href="{{ route('pembimbing.daily-report') }}" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Daily Report</a>
   <div class="sidebar-footer">
@@ -121,7 +151,12 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 </nav>
 
 <div class="main">
-  <div class="topbar"><div class="topbar-title">Daily Report Peserta</div></div>
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title">Daily Report Peserta</div>
+  </div>
   <div class="content">
 
     <div class="page-header">
@@ -311,6 +346,11 @@ function closeLightbox() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeDetail(); closeLightbox(); }
 });
+
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
 </script>
 </body>
 </html>

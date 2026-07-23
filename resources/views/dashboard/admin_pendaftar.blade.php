@@ -56,6 +56,7 @@ tr:hover td{background:var(--gray-50);}
 .badge-pending{background:#FEF3C7;color:#92400E;}
 .badge-accepted{background:#D1FAE5;color:#065F46;}
 .badge-rejected{background:#FEE2E2;color:#991B1B;}
+.badge-selesai{background:#EDE9FE;color:#5B21B6;}
 .alert{padding:12px 16px;border-radius:12px;font-size:13px;font-weight:500;margin-bottom:1.5rem;}
 .alert-success{background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;}
 .alert-error{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA;}
@@ -73,9 +74,34 @@ tr:hover td{background:var(--gray-50);}
 .paginate a,.paginate span{padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--gray-200);color:var(--gray-600);display:inline-flex;align-items:center;}
 .paginate .active-page{background:var(--teal);color:white;border-color:var(--teal);}
 .paginate .disabled{opacity:0.4;pointer-events:none;}
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+.sidebar-overlay.open{display:block;}
+/* HAMBURGER */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;color:var(--gray-900);}
+.hamburger:hover{background:var(--gray-100);}
+.hamburger svg{width:22px;height:22px;display:block;}
+/* RESPONSIVE */
+@media(max-width:768px){
+  body{display:block;}
+  .sidebar{transform:translateX(-100%);transition:transform 0.25s ease;z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 1rem;}
+  .hamburger{display:flex;}
+  .content{padding:1rem;}
+  .page-title{font-size:18px;}
+  .filters{flex-direction:column;align-items:stretch;}
+  .filters input,.filters select,.btn{width:100%;}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{min-width:700px;}
+}
 </style>
 </head>
 <body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <nav class="sidebar">
   <div class="sidebar-brand">
@@ -120,7 +146,12 @@ tr:hover td{background:var(--gray-50);}
 
 <div class="main">
   <div class="topbar">
-    <div class="topbar-title">Data Pendaftar</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="hamburger" onclick="openSidebar()" aria-label="Buka Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">Data Pendaftar</div>
+    </div>
   </div>
   <div class="content">
     @if(session('success'))<div class="alert alert-success">✓ {{ session('success') }}</div>@endif
@@ -139,11 +170,13 @@ tr:hover td{background:var(--gray-50);}
         <option value="pending"   {{ request('status')=='pending'   ? 'selected' : '' }}>Pending</option>
         <option value="accepted"  {{ request('status')=='accepted'  ? 'selected' : '' }}>Diterima</option>
         <option value="rejected"  {{ request('status')=='rejected'  ? 'selected' : '' }}>Ditolak</option>
+        <option value="selesai"   {{ request('status')=='selesai'   ? 'selected' : '' }}>Selesai</option>
       </select>
       <button type="submit" class="btn btn-teal">Filter</button>
     </form>
 
     <div class="card">
+      <div class="table-scroll">
       <table>
         <thead>
           <tr>
@@ -206,19 +239,33 @@ tr:hover td{background:var(--gray-50);}
               @endif
             </td>
             <td>
-              <span class="badge {{ $p->status === 'accepted' ? 'badge-accepted' : ($p->status === 'rejected' ? 'badge-rejected' : 'badge-pending') }}">
-                {{ $p->status === 'accepted' ? 'Diterima' : ($p->status === 'rejected' ? 'Ditolak' : 'Pending') }}
-              </span>
+              @php
+                $badgeClass = match($p->status) {
+                  'accepted' => 'badge-accepted',
+                  'rejected' => 'badge-rejected',
+                  'selesai'  => 'badge-selesai',
+                  default    => 'badge-pending',
+                };
+                $badgeLabel = match($p->status) {
+                  'accepted' => 'Diterima',
+                  'rejected' => 'Ditolak',
+                  'selesai'  => 'Selesai',
+                  default    => 'Pending',
+                };
+              @endphp
+              <span class="badge {{ $badgeClass }}">{{ $badgeLabel }}</span>
             </td>
             <td>
               @if($p->status === 'pending')
               <div style="display:flex;gap:5px;flex-wrap:wrap;">
                 <button onclick="openModal({{ $p->id }}, '{{ addslashes($p->nama) }}')" style="padding:4px 10px;background:#D1FAE5;border:none;border-radius:6px;color:#065F46;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Terima</button>
-                <form method="POST" action="{{ route('admin.tolak', $p->id) }}" style="display:inline;">
-                  @csrf
-                  <button type="submit" style="padding:4px 10px;background:#FEE2E2;border:none;border-radius:6px;color:#991B1B;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="return confirm('Tolak pendaftaran ini?')">Tolak</button>
-                </form>
+                <button onclick="openTolakModal({{ $p->id }}, '{{ addslashes($p->nama) }}')" style="padding:4px 10px;background:#FEE2E2;border:none;border-radius:6px;color:#991B1B;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Tolak</button>
               </div>
+              @elseif($p->status === 'selesai')
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B21B6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  <span style="font-size:11px;color:#5B21B6;font-weight:600;">Magang Selesai</span>
+                </div>
               @elseif($p->status === 'accepted')
                 @if($p->peserta && $p->peserta->pembimbing)
                   <div style="display:flex;gap:5px;align-items:center;">
@@ -245,6 +292,7 @@ tr:hover td{background:var(--gray-50);}
           @endforelse
         </tbody>
       </table>
+      </div><!-- /.table-scroll -->
       @if($pendaftaran->hasPages())
         <div class="paginate">
           {{-- Prev --}}
@@ -272,6 +320,37 @@ tr:hover td{background:var(--gray-50);}
         </div>
       @endif
     </div>
+  </div>
+</div>
+
+<!-- MODAL TOLAK -->
+<div class="modal-bg" id="tolakModal">
+  <div class="modal" style="max-width:480px;width:100%;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+      <div style="width:36px;height:36px;background:#FEE2E2;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+      <div>
+        <div class="modal-title" style="margin-bottom:2px;">Tolak Pendaftaran</div>
+        <div style="font-size:12px;color:var(--gray-400);">Peserta: <strong id="tolakNama"></strong></div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">Anda akan menolak pendaftaran peserta ini. Masukkan alasan penolakan agar peserta dapat mengetahui alasannya.</p>
+    <form method="POST" id="tolakForm" action="">
+      @csrf
+      <div class="field">
+        <label>Alasan Penolakan <span style="color:var(--gray-400);font-weight:400;">(opsional)</span></label>
+        <textarea name="alasan_penolakan" id="tolakAlasan" rows="4" placeholder="Contoh: Kuota divisi sudah penuh, atau dokumen tidak lengkap..." style="padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:9px;font-family:var(--font);font-size:13px;outline:none;resize:vertical;width:100%;color:var(--gray-900);transition:border-color 0.15s;" onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--gray-200)'"></textarea>
+        <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">Alasan ini akan tersimpan dan dapat dilihat peserta melalui halaman tracking.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeTolakModal()">Batal</button>
+        <button type="submit" style="padding:8px 18px;background:var(--red);color:white;border:none;border-radius:9px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;" onclick="return confirm('Yakin ingin menolak pendaftaran ini?')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Tolak Pendaftaran
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -335,6 +414,27 @@ tr:hover td{background:var(--gray-50);}
 </div>
 
 <script>
+function openSidebar(){
+  document.querySelector('.sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+function openTolakModal(id, nama) {
+  document.getElementById('tolakNama').textContent = nama;
+  document.getElementById('tolakAlasan').value = '';
+  document.getElementById('tolakForm').action = '/admin/tolak/' + id;
+  document.getElementById('tolakModal').classList.add('open');
+}
+function closeTolakModal() {
+  document.getElementById('tolakModal').classList.remove('open');
+}
+document.getElementById('tolakModal').addEventListener('click', function(e) {
+  if (e.target === this) closeTolakModal();
+});
+
 function openModal(id, nama) {
   document.getElementById('modalNama').textContent = nama;
   document.getElementById('terimForm').action = '/admin/terima/' + id;

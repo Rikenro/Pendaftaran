@@ -101,9 +101,41 @@ tr:hover td { background: var(--gray-50); }
 .alert-error { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
 
 @keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; }
+.sidebar-overlay.open { display:block; }
+
+/* HAMBURGER */
+.hamburger { display:none; background:none; border:none; cursor:pointer; padding:6px; border-radius:8px; color:var(--gray-900); }
+.hamburger:hover { background:var(--gray-100); }
+.hamburger svg { width:22px; height:22px; display:block; }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  body { display:block; }
+  .sidebar { transform: translateX(-100%); transition: transform 0.25s ease; z-index:200; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .topbar { padding: 0 1rem; }
+  .hamburger { display:flex; }
+  .content { padding: 1rem; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .grid2 { grid-template-columns: 1fr !important; }
+  .page-title { font-size: 18px; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 600px; }
+  .topbar-date { display:none; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr !important; }
+}
 </style>
 </head>
 <body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <!-- SIDEBAR -->
 <nav class="sidebar">
@@ -161,7 +193,12 @@ tr:hover td { background: var(--gray-50); }
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
-    <div class="topbar-title">Dashboard Admin</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="hamburger" id="hamburgerBtn" onclick="openSidebar()" aria-label="Buka Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">Dashboard Admin</div>
+    </div>
     <div class="topbar-right">
       <span class="topbar-date">{{ now()->isoFormat('dddd, D MMMM Y') }}</span>
     </div>
@@ -243,6 +280,7 @@ tr:hover td { background: var(--gray-50); }
         <div class="card-title">Pendaftar Terbaru</div>
         <a href="{{ route('admin.pendaftar') }}" class="card-link">Lihat Semua →</a>
       </div>
+      <div class="table-scroll">
       <table>
         <thead>
           <tr>
@@ -272,10 +310,7 @@ tr:hover td { background: var(--gray-50); }
                   @csrf
                   <button type="submit" style="padding:4px 10px;background:#D1FAE5;border:none;border-radius:6px;color:#065F46;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="return confirm('Terima pendaftaran {{ $p->nama }}?')">Terima</button>
                 </form>
-                <form method="POST" action="{{ route('admin.tolak', $p->id) }}" style="display:inline;">
-                  @csrf
-                  <button type="submit" style="padding:4px 10px;background:#FEE2E2;border:none;border-radius:6px;color:#991B1B;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;" onclick="return confirm('Tolak pendaftaran {{ $p->nama }}?')">Tolak</button>
-                </form>
+                <button onclick="openTolakModalDash({{ $p->id }}, '{{ addslashes($p->nama) }}')" style="padding:4px 10px;background:#FEE2E2;border:none;border-radius:6px;color:#991B1B;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Tolak</button>
               </div>
               @else
               <span style="font-size:12px;color:var(--gray-400);">{{ $p->status === 'accepted' ? '✓ Diterima' : '✗ Ditolak' }}</span>
@@ -287,10 +322,67 @@ tr:hover td { background: var(--gray-50); }
           @endforelse
         </tbody>
       </table>
+      </div><!-- /.table-scroll -->
     </div>
 
   </div>
 </div>
 
+</body>
+
+<!-- MODAL TOLAK (Dashboard Admin) -->
+<div style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;" id="tolakModalDash">
+  <div style="background:white;border-radius:20px;padding:1.75rem;width:480px;max-width:90vw;">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+      <div style="width:36px;height:36px;background:#FEE2E2;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--gray-900);margin-bottom:2px;">Tolak Pendaftaran</div>
+        <div style="font-size:12px;color:var(--gray-400);">Peserta: <strong id="tolakNamaDash"></strong></div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:1rem;">Anda akan menolak pendaftaran peserta ini. Masukkan alasan penolakan agar peserta dapat mengetahui alasannya.</p>
+    <form method="POST" id="tolakFormDash" action="">
+      @csrf
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:1rem;">
+        <label style="font-size:12px;font-weight:700;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.04em;">Alasan Penolakan <span style="color:var(--gray-400);font-weight:400;text-transform:none;">(opsional)</span></label>
+        <textarea name="alasan_penolakan" id="tolakAlasanDash" rows="4" placeholder="Contoh: Kuota divisi sudah penuh, atau dokumen tidak lengkap..." style="padding:9px 12px;border:1.5px solid var(--gray-200);border-radius:9px;font-family:var(--font);font-size:13px;outline:none;resize:vertical;width:100%;color:var(--gray-900);transition:border-color 0.15s;" onfocus="this.style.borderColor='#E24B4A'" onblur="this.style.borderColor='#e2e6ea'"></textarea>
+        <div style="font-size:11px;color:var(--gray-400);">Alasan ini akan tersimpan dan dapat dilihat peserta melalui halaman tracking.</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem;">
+        <button type="button" onclick="closeTolakModalDash()" style="padding:8px 16px;border-radius:9px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--gray-200);background:white;color:var(--gray-600);">Batal</button>
+        <button type="submit" onclick="return confirm('Yakin ingin menolak pendaftaran ini?')" style="padding:8px 18px;background:#E24B4A;color:white;border:none;border-radius:9px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Tolak Pendaftaran
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function openSidebar() {
+  document.querySelector('.sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar() {
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+function openTolakModalDash(id, nama) {
+  document.getElementById('tolakNamaDash').textContent = nama;
+  document.getElementById('tolakAlasanDash').value = '';
+  document.getElementById('tolakFormDash').action = '/admin/tolak/' + id;
+  var m = document.getElementById('tolakModalDash');
+  m.style.display = 'flex';
+}
+function closeTolakModalDash() {
+  document.getElementById('tolakModalDash').style.display = 'none';
+}
+document.getElementById('tolakModalDash').addEventListener('click', function(e) {
+  if (e.target === this) closeTolakModalDash();
+});
+</script>
 </body>
 </html>

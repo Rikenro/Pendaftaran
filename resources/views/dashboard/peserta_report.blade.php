@@ -103,10 +103,43 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
 @keyframes spin{to{transform:rotate(360deg);}}
+
+/* PAGINATION */
+.pagination-wrap{display:flex;align-items:center;justify-content:center;gap:6px;padding:1.5rem 0;flex-wrap:wrap;}
+.pg-btn{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;border-radius:10px;font-family:var(--font);font-size:13px;font-weight:600;text-decoration:none;transition:all 0.15s;border:1.5px solid var(--gray-200);color:var(--gray-600);background:white;cursor:pointer;gap:5px;}
+.pg-btn:hover{background:var(--teal-light);border-color:var(--teal);color:var(--teal-dark);}
+.pg-btn.active{background:var(--teal);border-color:var(--teal);color:white;box-shadow:0 3px 12px rgba(29,158,117,0.3);}
+.pg-btn.disabled{opacity:0.4;cursor:not-allowed;pointer-events:none;}
+.pg-btn svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.5;}
+.pg-info{font-size:12px;color:var(--gray-400);font-weight:500;padding:0 6px;}
+
+/* ── MOBILE OVERLAY ── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,31,46,0.55);z-index:99;backdrop-filter:blur(2px);}
+.sidebar-overlay.open{display:block;}
+.topbar-hamburger{display:none;background:none;border:1.5px solid var(--gray-200);border-radius:9px;width:38px;height:38px;align-items:center;justify-content:center;cursor:pointer;color:var(--gray-600);flex-shrink:0;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  body{display:block;}
+  .sidebar{transform:translateX(-100%);transition:transform 0.3s ease;z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 1rem;gap:10px;}
+  .topbar-hamburger{display:flex;}
+  .topbar-title{font-size:15px;}
+  .content{padding:1rem;}
+  .page-header{flex-direction:column;align-items:flex-start;}
+  .page-title{font-size:18px;}
+  .field-row{grid-template-columns:1fr;}
+  .form-footer{flex-direction:column;}
+  .form-footer .btn{width:100%;justify-content:center;}
+  .modal{border-radius:14px;}
+}
 </style>
 </head>
 <body>
-<nav class="sidebar">
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+<nav class="sidebar" id="sidebar">
   <div class="sidebar-brand">
     <div class="brand-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
     <div><div class="brand-name">RSJ Tampan</div><div class="brand-sub">Portal Magang</div></div>
@@ -131,6 +164,9 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 
 <div class="main">
   <div class="topbar">
+    <button class="topbar-hamburger" id="sidebarToggle" aria-label="Toggle menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
     <div class="topbar-title">Daily Report</div>
   </div>
   <div class="content">
@@ -143,10 +179,21 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
         <div class="page-title">Riwayat Laporan Harian</div>
         <div class="page-sub">{{ $laporan->total() }} laporan telah ditulis</div>
       </div>
-      <button class="btn btn-teal" id="btnTambah" onclick="openFormModal()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-        Tambah Daily Report
-      </button>
+      @if($magangBelumMulai)
+        <button class="btn btn-teal" disabled style="opacity:0.5;cursor:not-allowed;" title="Tersedia setelah tanggal mulai magang">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Terkunci — Belum Mulai
+        </button>
+      @elseif($magangSelesai)
+        <span style="font-size:13px;font-weight:700;background:#D1FAE5;color:#065F46;padding:8px 16px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;">
+          🎓 Magang Selesai
+        </span>
+      @else
+        <button class="btn btn-teal" id="btnTambah" onclick="openFormModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          Tambah Daily Report
+        </button>
+      @endif
     </div>
 
     <div class="report-list" id="reportList">
@@ -177,7 +224,40 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
     </div>
 
     @if($laporan->hasPages())
-      <div style="padding:1.5rem 0;display:flex;justify-content:center;">{{ $laporan->links() }}</div>
+    <div class="pagination-wrap">
+      {{-- Prev --}}
+      @if($laporan->onFirstPage())
+        <span class="pg-btn disabled">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </span>
+      @else
+        <a href="{{ $laporan->previousPageUrl() }}" class="pg-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </a>
+      @endif
+
+      {{-- Page Numbers --}}
+      @foreach($laporan->getUrlRange(1, $laporan->lastPage()) as $page => $url)
+        @if($page == $laporan->currentPage())
+          <span class="pg-btn active">{{ $page }}</span>
+        @else
+          <a href="{{ $url }}" class="pg-btn">{{ $page }}</a>
+        @endif
+      @endforeach
+
+      {{-- Next --}}
+      @if($laporan->hasMorePages())
+        <a href="{{ $laporan->nextPageUrl() }}" class="pg-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      @else
+        <span class="pg-btn disabled">
+          <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      @endif
+
+      <span class="pg-info">Hal. {{ $laporan->currentPage() }} / {{ $laporan->lastPage() }}</span>
+    </div>
     @endif
   </div>
 </div>
@@ -369,6 +449,16 @@ document.addEventListener('keydown', e => {
 @if($errors->any())
 openFormModal();
 @endif
+
+// ── MOBILE SIDEBAR TOGGLE ──
+const sidebar       = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+const sidebarToggle  = document.getElementById('sidebarToggle');
+function openSidebar()  { sidebar.classList.add('open'); sidebarOverlay.classList.add('open'); document.body.style.overflow='hidden'; }
+function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('open'); document.body.style.overflow=''; }
+sidebarToggle.addEventListener('click', openSidebar);
+sidebarOverlay.addEventListener('click', closeSidebar);
+sidebar.querySelectorAll('.nav-item').forEach(i => i.addEventListener('click', closeSidebar));
 </script>
 </body>
 </html>

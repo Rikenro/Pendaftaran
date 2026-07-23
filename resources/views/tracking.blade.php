@@ -37,7 +37,7 @@
     .card{background:rgba(255,255,255,0.97);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.6);border-radius:28px;box-shadow:0 20px 60px rgba(29,158,117,0.12),0 4px 20px rgba(0,0,0,0.06);overflow:hidden;}
 
     /* CARD HEADER */
-    .card-header{background:linear-gradient(135deg,var(--teal) 0%,var(--blue) 100%);padding:2.5rem 2rem;text-align:center;position:relative;overflow:hidden;}
+    .card-header{background:linear-gradient(135deg,#00A896 0%,#008B7A 100%);padding:2.5rem 2rem;text-align:center;position:relative;overflow:hidden;}
     .card-header::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:rgba(255,255,255,0.15);border-radius:50%;}
     .card-header::after{content:'';position:absolute;bottom:-30px;left:-30px;width:80px;height:80px;background:rgba(255,255,255,0.1);border-radius:50%;}
     .card-header-icon{width:72px;height:72px;background:rgba(255,255,255,0.2);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;position:relative;z-index:1;animation:float 3s ease-in-out infinite;}
@@ -56,9 +56,10 @@
     .input-icon svg{width:18px;height:18px;}
     .form-input{width:100%;padding:13px 14px 13px 44px;border:1.5px solid var(--gray-200);border-radius:12px;font-family:var(--font);font-size:14px;color:var(--gray-900);background:var(--gray-50);outline:none;transition:all 0.15s;}
     .form-input:focus{border-color:var(--teal);background:white;box-shadow:0 0 0 4px rgba(29,158,117,0.12);}
-    .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;border:none;border-radius:13px;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(29,158,117,0.3);}
-    .btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,158,117,0.35);}
-    .btn-submit:active{transform:translateY(0);}
+    .btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#00A896 0%,#008B7A 100%);color:white;border:none;border-radius:13px;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(0,168,150,0.35);position:relative;overflow:hidden;}
+    .btn-submit::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.2) 0%,transparent 50%);pointer-events:none;}
+    .btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,168,150,0.45);}
+    .btn-submit:active{transform:translateY(0);box-shadow:0 4px 15px rgba(0,168,150,0.35);}
 
     /* ALERT */
     .alert{padding:12px 16px;border-radius:12px;font-size:13px;font-weight:500;margin-bottom:1.25rem;display:flex;gap:10px;align-items:flex-start;}
@@ -86,6 +87,7 @@
     .status-pending{background:#FEF3C7;color:#92400E;}
     .status-accepted{background:#D1FAE5;color:#065F46;}
     .status-rejected{background:#FEE2E2;color:#991B1B;}
+    .status-selesai{background:linear-gradient(135deg,#DBEAFE,#EDE9FE);color:#1E40AF;border:1px solid #BFDBFE;}
 
     /* ACCEPTED CARD */
     .accepted-banner{background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border:1.5px solid #6EE7B7;border-radius:14px;padding:18px 20px;margin-top:12px;}
@@ -153,6 +155,40 @@
     @keyframes spin{to{transform:rotate(360deg);}}
 
     @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+    /* ── NAV HAMBURGER ── */
+    .nav-hamburger{display:none;background:none;border:1.5px solid var(--gray-200);border-radius:9px;width:36px;height:36px;align-items:center;justify-content:center;cursor:pointer;color:var(--gray-600);flex-shrink:0;}
+    .nav-mobile-menu{display:none;position:absolute;top:64px;left:0;right:0;background:rgba(255,255,255,0.98);backdrop-filter:blur(12px);border-bottom:1px solid var(--gray-100);padding:0.75rem 1rem;flex-direction:column;gap:4px;z-index:49;}
+    .nav-mobile-menu.open{display:flex;}
+    .nav-mobile-menu .nav-link{padding:11px 14px;font-size:14px;border-radius:10px;}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:600px){
+      .nav-links{display:none;}
+      .nav-hamburger{display:flex;}
+
+      main{padding-top:80px;padding-left:0.75rem;padding-right:0.75rem;}
+
+      .card{border-radius:20px;}
+      .card-header{padding:1.75rem 1.25rem;}
+      .card-header h1{font-size:19px;}
+      .card-header-icon{width:58px;height:58px;}
+      .card-body{padding:1.25rem;}
+
+      .result-header{flex-direction:column;align-items:flex-start;gap:8px;}
+      .result-row{flex-direction:column;gap:2px;}
+      .result-key{min-width:unset;font-size:11px;}
+      .result-val{font-size:13px;}
+
+      .payment-box-header{flex-wrap:wrap;gap:6px;}
+      .fee-row{flex-direction:column;align-items:flex-start;gap:4px;}
+      .fee-value{font-size:18px;}
+
+      .toast-container{left:10px;right:10px;}
+      .toast{min-width:unset;max-width:100%;}
+
+      .contact-card{flex-direction:column;align-items:flex-start;gap:10px;}
+    }
     </style>
 </head>
 <body>
@@ -170,8 +206,16 @@
       <a href="{{ route('daftar') }}" class="nav-link">Daftar Magang</a>
       <a href="{{ route('tracking') }}" class="nav-link active">Cek Status</a>
     </div>
+    <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+      <svg id="hamOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <svg id="hamClose" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
   </div>
 </nav>
+<div class="nav-mobile-menu" id="navMobileMenu">
+  <a href="{{ route('daftar') }}" class="nav-link">Daftar Magang</a>
+  <a href="{{ route('tracking') }}" class="nav-link active">Cek Status</a>
+</div>
 
 <main>
   <div class="wrapper">
@@ -227,7 +271,7 @@
         {{-- RESULTS --}}
         @if(session('results'))
         <div class="results-area">
-          <div class="divider">{{ count(session('results')) }} pendaftaran ditemukan</div>
+          <div class="divider">Status Pendaftaran Terbaru</div>
           @foreach(session('results') as $p)
           <div class="result-card">
             <div class="result-header">
@@ -239,6 +283,8 @@
                 <span class="status-badge status-accepted">✅ Diterima</span>
               @elseif($p['status'] === 'rejected')
                 <span class="status-badge status-rejected">❌ Ditolak</span>
+              @elseif($p['status'] === 'selesai')
+                <span class="status-badge status-selesai">🎓 Selesai</span>
               @else
                 <span class="status-badge status-pending">⏳ Menunggu Review</span>
               @endif
@@ -405,12 +451,41 @@
             {{-- REJECTED --}}
             @if($p['status'] === 'rejected')
             <div style="padding:0 18px 18px;">
-              <div style="background:#FEE2E2;border-radius:12px;padding:14px 16px;border:1px solid #FECACA;">
-                <div style="font-size:13px;font-weight:700;color:#991B1B;margin-bottom:4px;">Pendaftaran Tidak Dapat Diterima</div>
-                <div style="font-size:12px;color:#991B1B;">Mohon maaf, pendaftaran Anda tidak dapat diterima saat ini. Anda dapat mendaftar kembali di periode berikutnya.</div>
+              <div style="background:linear-gradient(135deg,#FEF2F2,#FEE2E2);border-radius:14px;padding:16px 18px;border:1.5px solid #FECACA;">
+                <div style="font-size:14px;font-weight:800;color:#991B1B;margin-bottom:6px;display:flex;align-items:center;gap:8px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                  Pendaftaran Tidak Dapat Diterima
+                </div>
+                @if(!empty($p['alasan_penolakan']))
+                  <div style="background:rgba(255,255,255,0.7);border-radius:10px;padding:10px 14px;border-left:3px solid #F87171;margin-bottom:10px;">
+                    <div style="font-size:11px;font-weight:700;color:#7F1D1D;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Alasan Penolakan:</div>
+                    <div style="font-size:13px;color:#7F1D1D;font-style:italic;line-height:1.5;">"{{ $p['alasan_penolakan'] }}"</div>
+                  </div>
+                @endif
+                <div style="font-size:12px;color:#991B1B;">Anda dapat mendaftar kembali di periode berikutnya atau menghubungi Unit Diklat untuk informasi lebih lanjut.</div>
               </div>
             </div>
             @endif
+
+            {{-- SELESAI --}}
+            @if($p['status'] === 'selesai')
+            <div style="padding:0 18px 18px;">
+              <div style="background:linear-gradient(135deg,#EFF6FF,#EDE9FE);border-radius:14px;padding:18px 20px;border:1.5px solid #BFDBFE;">
+                <div style="font-size:15px;font-weight:800;color:#1E40AF;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                  🎓 Magang Telah Selesai
+                </div>
+                <div style="font-size:13px;color:#1E40AF;line-height:1.6;margin-bottom:10px;">
+                  Anda telah berhasil menyelesaikan program magang di <strong>Rumah Sakit Jiwa Tampan</strong>
+                  pada periode <strong>{{ \Carbon\Carbon::parse($p['tanggal_mulai'])->isoFormat('D MMM Y') }} — {{ \Carbon\Carbon::parse($p['tanggal_selesai'])->isoFormat('D MMM Y') }}</strong>.
+                </div>
+                <div style="background:rgba(255,255,255,0.7);border-radius:10px;padding:10px 14px;border-left:3px solid #93C5FD;font-size:12.5px;color:#1E40AF;line-height:1.5;">
+                  Terima kasih telah mengikuti program magang RSJ Tampan. Jika Anda ingin mendaftar kembali di periode berikutnya, silakan isi formulir pendaftaran baru.
+                </div>
+              </div>
+            </div>
+            @endif
+
           </div>
           @endforeach
 
@@ -723,6 +798,19 @@ function uploadBukti(event, pendaftaranId) {
     btn.disabled  = false;
     btn.innerHTML = originalBtnHTML;
     showToast('error', 'Koneksi Gagal', 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.');
+  });
+}
+
+// ── MOBILE NAV HAMBURGER ──
+const navHamburger  = document.getElementById('navHamburger');
+const navMobileMenu = document.getElementById('navMobileMenu');
+const hamOpen       = document.getElementById('hamOpen');
+const hamClose      = document.getElementById('hamClose');
+if (navHamburger) {
+  navHamburger.addEventListener('click', () => {
+    const isOpen = navMobileMenu.classList.toggle('open');
+    hamOpen.style.display  = isOpen ? 'none' : '';
+    hamClose.style.display = isOpen ? '' : 'none';
   });
 }
 </script>

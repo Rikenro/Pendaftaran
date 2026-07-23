@@ -88,10 +88,52 @@ tr:hover td { background: #f8fffe; }
 .alert-error { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
 .empty-state { text-align: center; padding: 4rem 2rem; color: var(--gray-400); }
 .empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; stroke: var(--gray-200); }
-.pagination-wrap { padding: 1rem 1.5rem; border-top: 1px solid var(--gray-100); display: flex; justify-content: flex-end; }
+
+/* PAGINATION */
+.pagination-wrap { padding: 1rem 1.5rem; border-top: 1px solid var(--gray-100); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pg-info { font-size: 12px; color: var(--gray-400); }
+.pg-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.pg-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 8px; font-family: var(--font); font-size: 13px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--gray-200); color: var(--gray-600); background: white; cursor: pointer; transition: all 0.15s; }
+.pg-btn:hover { background: var(--teal-light); border-color: var(--teal); color: var(--teal-dark); }
+.pg-btn.active { background: var(--teal); border-color: var(--teal); color: white; }
+.pg-btn.disabled { opacity: 0.4; pointer-events: none; }
+.pg-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.5; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .filter-bar { flex-wrap: wrap; }
+  .filter-bar input, .filter-bar select { flex: 1; min-width: 120px; }
+  .content { padding: 1.25rem; }
+  .table-wrap { overflow-x: auto; }
+}
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+.sidebar-overlay.open{display:block;}
+/* HAMBURGER */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;color:var(--gray-900);}
+.hamburger:hover{background:var(--gray-100);}
+.hamburger svg{width:22px;height:22px;display:block;}
+@media(max-width:768px){
+  body{display:block;}
+  .sidebar{transform:translateX(-100%);transition:transform 0.25s ease;z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 1rem;}
+  .hamburger{display:flex;}
+  .stats-grid{grid-template-columns:repeat(2,1fr)!important;}
+  .page-title{font-size:18px;}
+  .pagination-wrap{flex-direction:column;align-items:flex-start;}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr!important;}
+}
 </style>
 </head>
 <body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <!-- SIDEBAR -->
 <nav class="sidebar">
@@ -149,7 +191,12 @@ tr:hover td { background: #f8fffe; }
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
-    <div class="topbar-title">Manajemen Pembayaran</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="hamburger" onclick="openSidebar()" aria-label="Buka Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">Manajemen Pembayaran</div>
+    </div>
   </div>
 
   <div class="content">
@@ -210,6 +257,7 @@ tr:hover td { background: #f8fffe; }
         </form>
       </div>
 
+      <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -310,10 +358,45 @@ tr:hover td { background: #f8fffe; }
           @endforelse
         </tbody>
       </table>
+      </div>
 
       @if($pembayaran->hasPages())
       <div class="pagination-wrap">
-        {{ $pembayaran->links() }}
+        <span class="pg-info">
+          Menampilkan {{ $pembayaran->firstItem() }}–{{ $pembayaran->lastItem() }} dari {{ $pembayaran->total() }} data
+        </span>
+        <div class="pg-btns">
+          {{-- Prev --}}
+          @if($pembayaran->onFirstPage())
+            <span class="pg-btn disabled">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </span>
+          @else
+            <a href="{{ $pembayaran->previousPageUrl() }}" class="pg-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </a>
+          @endif
+
+          {{-- Pages --}}
+          @foreach($pembayaran->getUrlRange(1, $pembayaran->lastPage()) as $page => $url)
+            @if($page == $pembayaran->currentPage())
+              <span class="pg-btn active">{{ $page }}</span>
+            @else
+              <a href="{{ $url }}" class="pg-btn">{{ $page }}</a>
+            @endif
+          @endforeach
+
+          {{-- Next --}}
+          @if($pembayaran->hasMorePages())
+            <a href="{{ $pembayaran->nextPageUrl() }}" class="pg-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          @else
+            <span class="pg-btn disabled">
+              <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </span>
+          @endif
+        </div>
       </div>
       @endif
     </div>
@@ -353,6 +436,14 @@ tr:hover td { background: #f8fffe; }
 </div>
 
 <script>
+function openSidebar(){
+  document.querySelector('.sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
 function openTolakModal(id, nama) {
   document.getElementById('tolakNamaSub').textContent = 'Peserta: ' + nama;
   document.getElementById('tolakForm').action = '/admin/pembayaran/' + id + '/tolak';

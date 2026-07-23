@@ -95,9 +95,35 @@ tr:hover td{background:var(--gray-50);}
 /* Import hint */
 .import-hint{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:1.25rem;font-size:13px;color:#166534;}
 .import-hint svg{flex-shrink:0;margin-top:1px;}
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+.sidebar-overlay.open{display:block;}
+/* HAMBURGER */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;color:var(--gray-900);}
+.hamburger:hover{background:var(--gray-100);}
+.hamburger svg{width:22px;height:22px;display:block;}
+@media(max-width:768px){
+  body{display:block;}
+  .sidebar{transform:translateX(-100%);transition:transform 0.25s ease;z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 1rem;}
+  .hamburger{display:flex;}
+  .content{padding:1rem;}
+  .page-header{flex-direction:column;align-items:flex-start;}
+  .page-title{font-size:18px;}
+  .stat-row{grid-template-columns:1fr;}
+  .filters{flex-direction:column;}
+  .filters input,.filters select,.btn{width:100%;}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{min-width:500px;}
+}
 </style>
 </head>
 <body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <nav class="sidebar">
   <div class="sidebar-brand">
@@ -142,7 +168,12 @@ tr:hover td{background:var(--gray-50);}
 
 <div class="main">
   <div class="topbar">
-    <div class="topbar-title">Manajemen Hari Libur</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="hamburger" onclick="openSidebar()" aria-label="Buka Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">Manajemen Hari Libur</div>
+    </div>
   </div>
   <div class="content">
 
@@ -198,6 +229,7 @@ tr:hover td{background:var(--gray-50);}
     </form>
 
     <div class="card">
+      <div class="table-scroll">
       <table>
         <thead>
           <tr>
@@ -254,6 +286,7 @@ tr:hover td{background:var(--gray-50);}
           @endforelse
         </tbody>
       </table>
+      </div><!-- /.table-scroll -->
       @if($hariLibur->hasPages())
         <div class="paginate">
           @if($hariLibur->onFirstPage())
@@ -376,6 +409,14 @@ tr:hover td{background:var(--gray-50);}
 </div>
 
 <script>
+function openSidebar(){
+  document.querySelector('.sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
 function openTambah() { document.getElementById('modalTambah').classList.add('open'); }
 
 function openEdit(id, tanggal, keterangan) {

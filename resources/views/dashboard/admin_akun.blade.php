@@ -115,9 +115,35 @@ tr:hover td{background:var(--gray-50);}
 .pg-btn.active{background:var(--teal);border-color:var(--teal);color:white;pointer-events:none;}
 .pg-btn.disabled{opacity:0.38;pointer-events:none;}
 .pg-dots{padding:0 6px;color:var(--gray-400);font-size:13px;}
+
+/* SIDEBAR OVERLAY */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99;}
+.sidebar-overlay.open{display:block;}
+/* HAMBURGER */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px;color:var(--gray-900);}
+.hamburger:hover{background:var(--gray-100);}
+.hamburger svg{width:22px;height:22px;display:block;}
+@media(max-width:768px){
+  body{display:block;}
+  .sidebar{transform:translateX(-100%);transition:transform 0.25s ease;z-index:200;}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .topbar{padding:0 1rem;}
+  .hamburger{display:flex;}
+  .content{padding:1rem;}
+  .page-header{flex-direction:column;align-items:flex-start;}
+  .page-title{font-size:18px;}
+  .filters{flex-direction:column;align-items:stretch;}
+  .filters input,.filters select,.btn{width:100%;}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{min-width:600px;}
+  .field-row{grid-template-columns:1fr;}
+}
 </style>
 </head>
 <body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <!-- SIDEBAR -->
 <nav class="sidebar">
@@ -160,7 +186,12 @@ tr:hover td{background:var(--gray-50);}
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
-    <div class="topbar-title">Kelola Akun</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="hamburger" onclick="openSidebar()" aria-label="Buka Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">Kelola Akun</div>
+    </div>
   </div>
 
   <div class="content">
@@ -197,6 +228,7 @@ tr:hover td{background:var(--gray-50);}
 
     <!-- TABLE -->
     <div class="card">
+      <div class="table-scroll">
       <table>
         <thead>
           <tr>
@@ -256,6 +288,7 @@ tr:hover td{background:var(--gray-50);}
           @endforelse
         </tbody>
       </table>
+      </div><!-- /.table-scroll -->
       @if($users->hasPages())
         <div style="padding:1rem 1.5rem;border-top:1px solid var(--gray-100);">
           <nav class="pagination">
@@ -440,6 +473,14 @@ tr:hover td{background:var(--gray-50);}
 </div>
 
 <script>
+function openSidebar(){
+  document.querySelector('.sidebar').classList.add('open');
+  document.getElementById('sidebarOverlay').classList.add('open');
+}
+function closeSidebar(){
+  document.querySelector('.sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
 // ── Edit Modal ─────────────────────────────────
 function openEditModal(id, nama, email, role, noTelepon) {
   document.getElementById('editNamaDisplay').textContent  = nama;

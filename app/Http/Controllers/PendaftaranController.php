@@ -5,11 +5,39 @@ namespace App\Http\Controllers;
 use App\Models\HariLibur;
 use App\Models\Pendaftaran;
 use App\Models\TarifMagang;
+use App\Models\UnitKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class PendaftaranController extends Controller
 {
+    public function index()
+    {
+        // Ambil semua unit kerja aktif dari database
+        $units = UnitKerja::aktif()->orderBy('nama')->get();
+
+        // Hitung peserta aktif per unit kerja menggunakan FK (unit_kerja_id)
+        $aktifPerId = Pendaftaran::where('status', 'accepted')
+            ->whereNotNull('unit_kerja_id')
+            ->selectRaw('unit_kerja_id, COUNT(*) as jumlah')
+            ->groupBy('unit_kerja_id')
+            ->pluck('jumlah', 'unit_kerja_id')
+            ->toArray();
+
+        // Bangun array slot
+        $slotDivisi = [];
+        foreach ($units as $unit) {
+            $terisi = $aktifPerId[$unit->id] ?? 0;
+            $slotDivisi[$unit->nama] = [
+                'terisi'    => $terisi,
+                'kapasitas' => $unit->kapasitas,
+                'penuh'     => $terisi >= $unit->kapasitas,
+            ];
+        }
+
+        return view('daftar', compact('slotDivisi', 'units'));
+    }
+
     public function store(Request $request)
     {
         $request->validate([

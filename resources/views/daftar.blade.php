@@ -77,7 +77,7 @@
 
   .btn-login {
     background: var(--teal);
-    color: white;
+    color: white !important;
     border: none;
     padding: 8px 18px;
     border-radius: 8px;
@@ -514,6 +514,80 @@
   /* INFO SIDEBAR */
   .layout { display: grid; grid-template-columns: 1fr 300px; gap: 1.5rem; align-items: start; }
 
+  /* ── MOBILE NAV ──────────────────────────────────── */
+  .nav-hamburger {
+    display: none;
+    background: none;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    width: 38px; height: 38px;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--gray-600);
+  }
+  .nav-mobile-menu {
+    display: none;
+    position: absolute;
+    top: 64px; left: 0; right: 0;
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0.75rem 1.25rem;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 99;
+  }
+  .nav-mobile-menu.open { display: flex; }
+  .nav-mobile-menu a {
+    font-size: 14px; font-weight: 500; color: var(--gray-600);
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  .nav-mobile-menu a:hover { background: var(--teal-light); color: var(--teal-dark); }
+  .nav-mobile-menu .btn-login { margin-top: 4px; justify-content: center; }
+
+  /* ── RESPONSIVE ─────────────────────────────────── */
+  @media (max-width: 768px) {
+    nav { padding: 0 1rem; position: sticky; }
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+
+    .page { padding: 1.5rem 1rem 3rem; }
+
+    .page-header { flex-direction: column; gap: 1rem; }
+    .page-title { font-size: 22px; }
+    .steps-indicator { align-items: flex-start; }
+
+    .layout { grid-template-columns: 1fr; }
+
+    .entry-fields { grid-template-columns: 1fr; }
+    .field-col.span2 { grid-column: span 1; }
+
+    /* Upload row menjadi satu kolom di mobile */
+    .upload-row { grid-template-columns: 1fr !important; }
+
+    .form-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .footer-actions { flex-direction: column; }
+    .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+
+    .modal-box { margin: 0.5rem; }
+    .conf-grid { grid-template-columns: 1fr; }
+    .conf-field { border-right: none !important; }
+    .conf-field:nth-last-child(-n+2) { border-bottom: 1px solid var(--gray-100); }
+    .conf-field:last-child { border-bottom: none; }
+
+    .biaya-box { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .total-bar { flex-direction: column; align-items: flex-start; gap: 4px; }
+
+    .modal-footer { flex-direction: column; gap: 8px; }
+    .modal-footer .btn-primary, .modal-footer .btn-secondary { width: 100%; justify-content: center; }
+  }
+
   .sidebar { display: flex; flex-direction: column; gap: 1rem; animation: fadeUp 0.55s ease both; }
 
   /* ── MODAL KONFIRMASI ─────────────────────────────── */
@@ -703,6 +777,20 @@
   }
 
   .divisi-pill.teal { background: var(--teal-light); color: var(--teal-dark); border-color: var(--teal-mid); }
+  .divisi-pill.full { background: #fef2f2; color: #b91c1c; border-color: #fecaca; opacity: 0.85; }
+
+  .slot-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .slot-badge.ok   { background: rgba(29,158,117,0.12); color: var(--teal-dark); }
+  .slot-badge.warn { background: #fef3c7; color: #92400e; }
+  .slot-badge.full { background: #fee2e2; color: #b91c1c; }
 
   .contact-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--gray-600); margin-top: 6px; }
   .contact-row svg { width: 15px; height: 15px; stroke: var(--teal); flex-shrink: 0; }
@@ -712,7 +800,7 @@
 
 <!-- NAV -->
 <nav>
-  <a class="nav-brand" href="#">
+  <a class="nav-brand" href="/">
     <div class="nav-logo">
       <svg viewBox="0 0 24 24" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
@@ -720,7 +808,7 @@
     </div>
     <div class="nav-brand-text">
       <div class="nav-brand-name">RSJ Tampan</div>
-      <div class="nav-brand-sub">Unit Diklat &amp; Pengembangan</div>
+      <div class="nav-brand-sub">Unit Diklit</div>
     </div>
   </a>
   <div class="nav-links">
@@ -732,7 +820,22 @@
       Login
     </a>
   </div>
+  <!-- Hamburger -->
+  <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+    <svg id="hamIconOpen" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    <svg id="hamIconClose" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="display:none"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+  </button>
 </nav>
+<!-- Mobile dropdown menu -->
+<div class="nav-mobile-menu" id="navMobileMenu">
+  <a href="/">Beranda</a>
+  <a href="/#program">Informasi Program</a>
+  <a href="/#alur">Alur Program</a>
+  <a class="btn-login" href="/login">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    Login
+  </a>
+</div>
 
 <div class="page">
 
@@ -794,9 +897,7 @@
           <div class="consent-row">
             <input type="checkbox" id="consent" required>
             <label class="consent-text" for="consent">
-              Saya menyatakan bahwa data yang diisi adalah benar dan saya menyetujui
-              <a href="#">Syarat &amp; Ketentuan</a> serta
-              <a href="#">Kebijakan Privasi</a> RSJ Tampan.
+              Saya menyatakan bahwa data yang diisi adalah benar
             </label>
           </div>
 
@@ -852,14 +953,17 @@
           Unit Kerja Tersedia
         </div>
         <div class="divisi-list">
-          <span class="divisi-pill teal">Keperawatan</span>
-          <span class="divisi-pill teal">Farmasi</span>
-          <span class="divisi-pill">IT &amp; Sistem</span>
-          <span class="divisi-pill">Administrasi</span>
-          <span class="divisi-pill">Rekam Medis</span>
-          <span class="divisi-pill">Laboratorium</span>
-          <span class="divisi-pill">Gizi</span>
-          <span class="divisi-pill">Radiologi</span>
+          @foreach($slotDivisi as $namaUnit => $slot)
+            @php
+              $pct   = $slot['terisi'] / $slot['kapasitas'];
+              $kelas = $slot['penuh'] ? 'full' : ($pct >= 0.8 ? '' : 'teal');
+              $badgeKelas = $slot['penuh'] ? 'full' : ($pct >= 0.8 ? 'warn' : 'ok');
+            @endphp
+            <span class="divisi-pill {{ $kelas }}">
+              {{ $namaUnit }}
+              <span class="slot-badge {{ $badgeKelas }}">{{ $slot['terisi'] }}/{{ $slot['kapasitas'] }}</span>
+            </span>
+          @endforeach
         </div>
       </div>
 
@@ -921,7 +1025,9 @@
 let entryCount = 0;
 // fileStore[idx] = { sp: [], ktm: [] }  — sp = surat pengantar, ktm = KTM/KTP
 const fileStore = {};
-const unitKerja = ['Keperawatan','Farmasi','IT & Sistem','Administrasi','Rekam Medis','Laboratorium','Gizi','Radiologi'];
+
+// Unit kerja dari database — dirender server-side agar selalu sinkron
+const unitKerja = @json($units->pluck('nama'));
 
 function addEntry(animated = true) {
   entryCount++;
@@ -963,7 +1069,7 @@ function addEntry(animated = true) {
         <label>Unit Kerja / Divisi</label>
         <select name="peserta[${idx}][divisi]" required>
           <option value="">— Pilih unit kerja —</option>
-          ${unitKerja.map(u => `<option value="${u.toLowerCase().replace(/[^a-z]/g,'-')}">${u}</option>`).join('')}
+          ${unitKerja.map(u => `<option value="${u}">${u}</option>`).join('')}
         </select>
       </div>
       <div class="field-col">
@@ -993,7 +1099,7 @@ function addEntry(animated = true) {
         <label>Selesai Magang</label>
         <input type="date" name="peserta[${idx}][periode_selesai]" required>
       </div>
-      <div class="field-col span2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field-col span2 upload-row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
         <!-- SURAT PENGANTAR -->
         <div style="display:flex;flex-direction:column;gap:6px">
           <label style="font-size:11.5px;font-weight:700;color:var(--gray-600);letter-spacing:0.04em;text-transform:uppercase">
@@ -1296,6 +1402,17 @@ function showToast(msg, type = '') {
 }
 
 addEntry(false);
+
+// Mobile nav hamburger
+const navHamburger = document.getElementById('navHamburger');
+const navMobileMenu = document.getElementById('navMobileMenu');
+const hamIconOpen = document.getElementById('hamIconOpen');
+const hamIconClose = document.getElementById('hamIconClose');
+navHamburger.addEventListener('click', () => {
+  const isOpen = navMobileMenu.classList.toggle('open');
+  hamIconOpen.style.display = isOpen ? 'none' : '';
+  hamIconClose.style.display = isOpen ? '' : 'none';
+});
 </script>
 </body>
 </html>
