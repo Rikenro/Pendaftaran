@@ -67,10 +67,6 @@ Install seluruh dependency Laravel.
 composer install
 ```
 
-> **Catatan**
->
-> Jangan menjalankan perintah `php artisan` sebelum proses `composer install` selesai.
-
 ---
 
 ## 3. Install Dependency Frontend
