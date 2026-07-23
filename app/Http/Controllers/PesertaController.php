@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Absensi;
 use App\Models\DailyReport;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -27,8 +28,31 @@ class PesertaController extends Controller
         }
 
         $today = now()->toDateString();
+        $tanggalMulai   = $peserta->tanggal_mulai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_mulai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_mulai)->toDateString();
+        $tanggalSelesai = $peserta->tanggal_selesai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_selesai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_selesai)->toDateString();
+
+        // Apakah magang belum dimulai?
+        $magangBelumMulai = ($today < $tanggalMulai);
+
+        // Apakah sudah selesai (dikonfirmasi pembimbing)?
+        $statusPendaftaran = $peserta->pendaftaran?->status;
+        $magangSelesai = ($statusPendaftaran === 'selesai');
+
+        // Apakah ini hari terakhir dan sudah checkout? (notifikasi)
+        $isHariTerakhir = ($today === $tanggalSelesai);
+
         $absensiHariIni = Absensi::where('peserta_id', $peserta->id)
             ->where('tanggal', $today)->first();
+
+        // Cek apakah sudah checkout di hari terakhir
+        $sudahCheckoutHariTerakhir = false;
+        if ($isHariTerakhir && $absensiHariIni && $absensiHariIni->waktu_keluar) {
+            $sudahCheckoutHariTerakhir = true;
+        }
 
         $stats = [
             'total_hadir'  => Absensi::where('peserta_id', $peserta->id)->where('status', 'hadir')->count(),
@@ -59,7 +83,10 @@ class PesertaController extends Controller
 
         return view('dashboard.peserta', compact(
             'peserta', 'absensiHariIni', 'stats',
-            'laporanTerbaru', 'pembayaran', 'absensiJson'
+            'laporanTerbaru', 'pembayaran', 'absensiJson',
+            'magangBelumMulai', 'magangSelesai',
+            'isHariTerakhir', 'sudahCheckoutHariTerakhir',
+            'tanggalMulai', 'tanggalSelesai', 'statusPendaftaran'
         ));
     }
 
@@ -67,6 +94,20 @@ class PesertaController extends Controller
     {
         $peserta = $this->getPeserta();
         $today = now()->toDateString();
+
+        $tanggalMulai = $peserta->tanggal_mulai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_mulai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_mulai)->toDateString();
+
+        // Blokir jika magang belum mulai
+        if ($today < $tanggalMulai) {
+            return back()->with('error', 'Magang Anda belum dimulai. Check-in tersedia mulai ' . \Carbon\Carbon::parse($tanggalMulai)->translatedFormat('d F Y') . '.');
+        }
+
+        // Blokir jika status sudah selesai
+        if ($peserta->pendaftaran?->status === 'selesai') {
+            return back()->with('error', 'Periode magang Anda telah selesai.');
+        }
 
         $existing = Absensi::where('peserta_id', $peserta->id)->where('tanggal', $today)->first();
         if ($existing) {
@@ -88,6 +129,20 @@ class PesertaController extends Controller
         $peserta = $this->getPeserta();
         $today = now()->toDateString();
 
+        $tanggalMulai = $peserta->tanggal_mulai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_mulai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_mulai)->toDateString();
+
+        // Blokir jika magang belum mulai
+        if ($today < $tanggalMulai) {
+            return back()->with('error', 'Magang Anda belum dimulai.');
+        }
+
+        // Blokir jika status sudah selesai
+        if ($peserta->pendaftaran?->status === 'selesai') {
+            return back()->with('error', 'Periode magang Anda telah selesai.');
+        }
+
         $absensi = Absensi::where('peserta_id', $peserta->id)->where('tanggal', $today)->first();
         if (!$absensi) {
             return back()->with('error', 'Anda belum melakukan check-in hari ini.');
@@ -97,6 +152,16 @@ class PesertaController extends Controller
         }
 
         $absensi->update(['waktu_keluar' => now()->toTimeString()]);
+
+        $tanggalSelesai = $peserta->tanggal_selesai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_selesai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_selesai)->toDateString();
+
+        // Jika ini hari terakhir magang, beri notifikasi khusus
+        if ($today === $tanggalSelesai) {
+            return back()->with('checkout_selesai', true)
+                ->with('success', 'Check-out berhasil! Selamat — hari ini adalah hari terakhir magang Anda. Menunggu konfirmasi pembimbing.');
+        }
 
         return back()->with('success', 'Check-out berhasil! Sampai jumpa besok!');
     }
@@ -109,7 +174,15 @@ class PesertaController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(10);
 
-        return view('dashboard.peserta_report', compact('peserta', 'laporan'));
+        $today = now()->toDateString();
+        $tanggalMulai = $peserta->tanggal_mulai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_mulai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_mulai)->toDateString();
+
+        $magangBelumMulai = ($today < $tanggalMulai);
+        $magangSelesai    = ($peserta->pendaftaran?->status === 'selesai');
+
+        return view('dashboard.peserta_report', compact('peserta', 'laporan', 'magangBelumMulai', 'magangSelesai'));
     }
 
     public function showDailyReport(DailyReport $report)
@@ -136,6 +209,23 @@ class PesertaController extends Controller
 
     public function storeDailyReport(Request $request)
     {
+        $peserta = $this->getPeserta();
+
+        $today = now()->toDateString();
+        $tanggalMulai = $peserta->tanggal_mulai instanceof \Carbon\Carbon
+            ? $peserta->tanggal_mulai->toDateString()
+            : \Carbon\Carbon::parse($peserta->tanggal_mulai)->toDateString();
+
+        // Blokir jika magang belum mulai
+        if ($today < $tanggalMulai) {
+            return back()->with('error', 'Anda belum bisa membuat daily report. Magang belum dimulai.');
+        }
+
+        // Blokir jika sudah selesai
+        if ($peserta->pendaftaran?->status === 'selesai') {
+            return back()->with('error', 'Periode magang Anda telah selesai. Tidak bisa menambah daily report.');
+        }
+
         $request->validate([
             'judul'              => 'required|string|max:255',
             'deskripsi_kegiatan' => 'required|string',
@@ -146,8 +236,6 @@ class PesertaController extends Controller
             'foto_kegiatan.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
             'foto_kegiatan.max'   => 'Ukuran foto maksimal 5 MB.',
         ]);
-
-        $peserta = $this->getPeserta();
 
         $fotoPath = null;
         if ($request->hasFile('foto_kegiatan')) {
@@ -163,5 +251,30 @@ class PesertaController extends Controller
         ]);
 
         return back()->with('success', 'Daily report berhasil disimpan!');
+    }
+    public function downloadSertifikat()
+    {
+        $peserta = $this->getPeserta();
+
+        if (!$peserta) {
+            return redirect('/login')->with('error', 'Data peserta tidak ditemukan.');
+        }
+
+        // Hanya bisa didownload jika status pendaftaran sudah 'selesai'
+        if ($peserta->pendaftaran?->status !== 'selesai') {
+            return back()->with('error', 'Sertifikat hanya tersedia setelah pembimbing mengkonfirmasi penyelesaian magang.');
+        }
+
+        // Muat relasi yang diperlukan
+        $peserta->loadMissing(['pendaftaran', 'pembimbing']);
+
+        // Format nomor sertifikat: CERT/{id}/{tahun}/RSJ-TPn
+        $tahun           = \Carbon\Carbon::parse($peserta->tanggal_selesai)->format('Y');
+        $nomorSertifikat = 'CERT/' . str_pad($peserta->pendaftaran_id, 4, '0', STR_PAD_LEFT) . '/' . $tahun . '/RSJ-TPn';
+
+        return view('sertifikat.magang', [
+            'peserta'         => $peserta,
+            'nomorSertifikat' => $nomorSertifikat,
+        ]);
     }
 }

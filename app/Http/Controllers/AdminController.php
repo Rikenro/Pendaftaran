@@ -144,7 +144,7 @@ class AdminController extends Controller
         return back()->with('success', $msg);
     }
 
-    public function tolak($id)
+    public function tolak(Request $request, $id)
     {
         $pendaftaran = Pendaftaran::findOrFail($id);
 
@@ -152,7 +152,16 @@ class AdminController extends Controller
             return back()->with('error', 'Pendaftaran ini sudah diproses.');
         }
 
-        $pendaftaran->update(['status' => 'rejected']);
+        $request->validate([
+            'alasan_penolakan' => 'nullable|string|max:1000',
+        ]);
+
+        $pendaftaran->update([
+            'status'           => 'rejected',
+            'alasan_penolakan' => $request->filled('alasan_penolakan')
+                                    ? $request->alasan_penolakan
+                                    : null,
+        ]);
 
         return back()->with('success', "Pendaftaran {$pendaftaran->nama} telah ditolak.");
     }

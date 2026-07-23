@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\HariLibur;
 use App\Models\TarifMagang;
+use App\Models\UnitKerja;
 use Illuminate\Database\Eloquent\Model;
 
 class Pendaftaran extends Model
@@ -13,8 +14,9 @@ class Pendaftaran extends Model
     protected $fillable = [
         'user_id',
         'nama', 'email', 'no_telepon', 'nim', 'jurusan', 'tingkat_pendidikan',
-        'asal', 'divisi', 'tanggal_mulai', 'tanggal_selesai',
+        'asal', 'divisi', 'unit_kerja_id', 'tanggal_mulai', 'tanggal_selesai',
         'dokumen_path', 'ktm_ktp_path', 'status', 'hari_kerja', 'biaya',
+        'alasan_penolakan',
     ];
 
     protected $casts = [
@@ -43,12 +45,38 @@ class Pendaftaran extends Model
         return $this->hasOne(Pembayaran::class);
     }
 
+    // Relasi ke unit kerja
+    public function unitKerja()
+    {
+        return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
+    }
+
+    /**
+     * Accessor: $pendaftaran->divisi — ambil dari unit_kerja.nama jika sudah dilink,
+     * fallback ke kolom divisi lama agar backward compatible.
+     */
+    public function getDivisiAttribute(): ?string
+    {
+        return $this->unitKerja?->nama ?? $this->attributes['divisi'] ?? null;
+    }
+
+    /**
+     * Mutator: menyimpan divisi ke kolom divisi dan lookup unit_kerja_id otomatis.
+     */
+    public function setDivisiAttribute(string $value): void
+    {
+        $this->attributes['divisi'] = $value;
+        $unit = UnitKerja::where('nama', $value)->first();
+        $this->attributes['unit_kerja_id'] = $unit?->id;
+    }
+
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
             'pending'  => 'Pending',
             'accepted' => 'Diterima',
             'rejected' => 'Ditolak',
+            'selesai'  => 'Selesai',
             default    => ucfirst($this->status),
         };
     }

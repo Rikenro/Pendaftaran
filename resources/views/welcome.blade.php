@@ -41,8 +41,13 @@
         }
     </script>
     <style>
+        :root {
+            --hijau: #1D9E75;
+            --hijau-dark: #0F6E56;
+            --hijau-light: #E1F5EE;
+        }
         .gradient-hero {
-            background: linear-gradient(135deg, #f0f9ff 0%, #ecfdf5 50%, #e0f2fe 100%);
+            background: linear-gradient(135deg, #f0faf6 0%, #ecfdf5 50%, #f0faf6 100%);
         }
         .glass-card {
             background: rgba(255, 255, 255, 0.9);
@@ -55,6 +60,29 @@
         .hover-lift:hover {
             transform: translateY(-4px);
             box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+        /* Green button */
+        .btn-hijau {
+            background: var(--hijau);
+            color: white;
+            border: none;
+            transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-hijau:hover {
+            background: var(--hijau-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(29,158,117,0.35);
+        }
+        .text-hijau-gradient {
+            background: linear-gradient(135deg, var(--hijau) 0%, var(--hijau-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        @media (max-width: 767px) {
+            .hero-title { font-size: 1.875rem; line-height: 2.25rem; }
+            .hero-desc  { font-size: 1rem; }
+            .step-connector { display: none; }
         }
     </style>
 </head>
@@ -71,7 +99,7 @@
                     </div>
                     <div>
                         <h1 class="text-lg font-bold text-gray-900">RSJ Tampan</h1>
-                        <p class="text-xs text-gray-500">Unit Diklat & Pengembangan</p>
+                        <p class="text-xs text-gray-500">Unit Diklit</p>
                     </div>
                 </div>
 
@@ -83,20 +111,19 @@
                     <a href="#program" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors">
                         Informasi Program
                     </a>
-                    <a href="#alur" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors">
-                        Alur Pendaftaran
+                    <a href="#alur-magang" class="px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-colors">
+                        Alur Program
                     </a>
-                    <a href="{{ route('login') }}" class="ml-4 px-5 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-primary-600 to-medical-600 hover:from-primary-700 hover:to-medical-700 rounded-lg shadow-lg shadow-primary-500/25 transition-all hover:shadow-xl hover:shadow-primary-500/30">
-                        <span class="flex items-center gap-2">
-                            <i data-lucide="log-in" class="w-4 h-4"></i>
-                            Login
-                        </span>
+                    <a href="{{ route('login') }}" class="btn-hijau ml-4 px-5 py-2.5 text-sm font-medium text-white rounded-lg flex items-center gap-2" style="background:#1D9E75;">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        Login
                     </a>
                 </div>
 
                 <!-- Mobile Menu Button -->
                 <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-gray-100">
-                    <i data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                    <i id="menu-icon-open" data-lucide="menu" class="w-6 h-6 text-gray-600"></i>
+                    <i id="menu-icon-close" data-lucide="x" class="w-6 h-6 text-gray-600 hidden"></i>
                 </button>
             </div>
         </div>
@@ -106,39 +133,40 @@
             <div class="px-4 py-3 space-y-2">
                 <a href="#awal" class="block px-4 py-3 text-sm font-medium text-gray-700 hover:bg-primary-50 rounded-lg">Beranda</a>
                 <a href="#program" class="block px-4 py-3 text-sm font-medium text-gray-600 hover:bg-primary-50 rounded-lg">Informasi Program</a>
-                <a href="#alur" class="block px-4 py-3 text-sm font-medium text-gray-600 hover:bg-primary-50 rounded-lg">Alur Pendaftaran</a>
+                <a href="#alur-magang" class="block px-4 py-3 text-sm font-medium text-gray-600 hover:bg-primary-50 rounded-lg">Alur Program</a>
                 <a href="{{ route('login') }}" class="block px-4 py-3 text-sm font-medium text-primary-600 bg-primary-50 rounded-lg">Login</a>
             </div>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <section id="awal" class="gradient-hero pt-28 pb-16 lg:pt-36 lg:pb-24">
+    <section id="awal" class="gradient-hero pt-24 pb-12 lg:pt-36 lg:pb-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-12 items-center">
-                <div class="space-y-8">
+            <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                <!-- Left: Text -->
+                <div class="space-y-6 text-center lg:text-left">
                     <div class="inline-flex items-center gap-2 px-4 py-2 bg-primary-100 text-primary-700 rounded-full text-sm font-medium">
                         <i data-lucide="sparkles" class="w-4 h-4"></i>
                         Pendaftaran Dibuka Tahun 2026
                     </div>
-                    <h1 class="text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">
-                        Sistem Informasi <br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-medical-600">Pendaftaran Magang Online</span>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">
+                        Sistem Informasi
+                        <span class="block text-hijau-gradient">Pendaftaran Magang Online</span>
                     </h1>
-                    <p class="text-lg text-gray-600 leading-relaxed max-w-xl">
+                    <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
                         Selamat datang di portal resmi penerimaan peserta magang RSJ Tampan. Kami membuka kesempatan bagi mahasiswa dan siswa SMK untuk belajar di lingkungan rumah sakit profesional.
                     </p>
-                    <div class="flex flex-wrap gap-4">
-                        <a href="{{ route('daftar') }}" class="inline-flex items-center gap-2 px-8 py-4 text-white font-semibold bg-gradient-to-r from-primary-600 to-medical-600 hover:from-primary-700 hover:to-medical-700 rounded-xl shadow-xl shadow-primary-500/25 transition-all hover:shadow-2xl hover:shadow-primary-500/30 hover:-translate-y-0.5">
+                    <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-3">
+                        <a href="{{ route('daftar') }}" class="btn-hijau inline-flex items-center justify-center gap-2 px-6 py-3.5 text-white font-semibold rounded-xl" style="background:#1D9E75;box-shadow:0 8px 20px rgba(29,158,117,0.3);">
                             <i data-lucide="user-plus" class="w-5 h-5"></i>
                             Daftar Sekarang
                         </a>
-                        <a href="{{ route('tracking') }}" class="inline-flex items-center gap-2 px-8 py-4 text-gray-700 font-semibold bg-white hover:bg-gray-50 border border-gray-200 rounded-xl shadow-sm transition-all hover:shadow-md">
+                        <a href="{{ route('tracking') }}" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-gray-700 font-semibold bg-white hover:bg-gray-50 border border-gray-200 rounded-xl shadow-sm transition-all hover:shadow-md">
                             <i data-lucide="info" class="w-5 h-5"></i>
                             Lihat Status
                         </a>
                     </div>
-                    <div class="flex items-center gap-6 pt-4">
+                    <div class="flex flex-wrap justify-center lg:justify-start items-center gap-4 pt-2">
                         <div class="flex items-center gap-2 text-sm text-gray-600">
                             <i data-lucide="check-circle" class="w-5 h-5 text-primary-500"></i>
                             Sertifikat Resmi
@@ -153,23 +181,41 @@
                         </div>
                     </div>
                 </div>
-                <div class="relative">
+
+                <!-- Right: Stats Card (hidden on small mobile, shown sm+) -->
+                <div class="relative hidden sm:block">
                     <div class="absolute inset-0 bg-gradient-to-r from-primary-400 to-medical-400 rounded-3xl blur-3xl opacity-20"></div>
-                    <div class="relative glass-card rounded-3xl p-8 shadow-2xl">
-                        <div class="grid grid-cols-3 gap-4">
-                            <div class="text-center p-4 bg-primary-50 rounded-xl">
-                                <div class="text-2xl font-bold text-primary-600">500+</div>
+                    <div class="relative glass-card rounded-3xl p-6 sm:p-8 shadow-2xl">
+                        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                            <div class="text-center p-3 sm:p-4 bg-primary-50 rounded-xl">
+                                <div class="text-xl sm:text-2xl font-bold text-primary-600">500+</div>
                                 <div class="text-xs text-gray-600">Peserta Magang</div>
                             </div>
-                            <div class="text-center p-4 bg-medical-50 rounded-xl">
-                                <div class="text-2xl font-bold text-medical-600">15+</div>
+                            <div class="text-center p-3 sm:p-4 bg-medical-50 rounded-xl">
+                                <div class="text-xl sm:text-2xl font-bold text-medical-600">5+</div>
                                 <div class="text-xs text-gray-600">Unit Kerja</div>
                             </div>
-                            <div class="text-center p-4 bg-purple-50 rounded-xl">
-                                <div class="text-2xl font-bold text-purple-600">98%</div>
+                            <div class="text-center p-3 sm:p-4 bg-purple-50 rounded-xl">
+                                <div class="text-xl sm:text-2xl font-bold text-purple-600">98%</div>
                                 <div class="text-xs text-gray-600">Kepuasan</div>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Stats inline for xs mobile only -->
+                <div class="grid grid-cols-3 gap-3 sm:hidden">
+                    <div class="text-center p-3 bg-primary-50 rounded-xl">
+                        <div class="text-lg font-bold text-primary-600">500+</div>
+                        <div class="text-xs text-gray-600">Peserta</div>
+                    </div>
+                    <div class="text-center p-3 bg-medical-50 rounded-xl">
+                        <div class="text-lg font-bold text-medical-600">5+</div>
+                        <div class="text-xs text-gray-600">Unit Kerja</div>
+                    </div>
+                    <div class="text-center p-3 bg-purple-50 rounded-xl">
+                        <div class="text-lg font-bold text-purple-600">98%</div>
+                        <div class="text-xs text-gray-600">Kepuasan</div>
                     </div>
                 </div>
             </div>
@@ -213,106 +259,78 @@
         </div>
     </section>
 
-    <!-- Posisi yang Tersedia -->
-    <section class="py-16 lg:py-24 bg-gray-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <span class="inline-block px-4 py-1.5 bg-medical-100 text-medical-700 rounded-full text-sm font-medium mb-4">Lowongan Magang</span>
-                <h2 class="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">Posisi yang Tersedia</h2>
-                <p class="text-gray-600">Pilih posisi magang sesuai dengan bidang studi dan minat Anda.</p>
+    <!-- Alur Magang -->
+    <section id="alur-magang" class="py-16 bg-gray-50">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">Alur Magang RSJ Tampan</h2>
+                <p class="text-gray-500 text-sm">Tahapan program magang dari awal hingga mendapatkan sertifikat resmi</p>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full">
-                        <thead>
-                            <tr class="bg-gradient-to-r from-primary-600 to-medical-600 text-white">
-                                <th class="px-6 py-5 text-left text-sm font-semibold">Unit Kerja</th>
-                                <th class="px-6 py-5 text-left text-sm font-semibold">Kualifikasi Pendidikan</th>
-                                <th class="px-6 py-5 text-left text-sm font-semibold">Durasi</th>
-                                <th class="px-6 py-5 text-center text-sm font-semibold">Status</th>
-                                <th class="px-6 py-5 text-center text-sm font-semibold">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100">
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-6 py-5">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 bg-primary-100 rounded-lg flex items-center justify-center">
-                                            <i data-lucide="user-nurse" class="w-5 h-5 text-primary-600"></i>
-                                        </div>
-                                        <span class="font-medium text-gray-900">Keperawatan</span>
-                                    </div>
-                                </td>
-                                <td class="px-6 py-5 text-gray-600">D3/S1 Keperawatan</td>
-                                <td class="px-6 py-5 text-gray-600">3 Bulan</td>
-                                <td class="px-6 py-5 text-center">
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                                        Tersedia
-                                    </span>
-                                </td>
-                                <td class="px-6 py-5 text-center">
-                                    <a href="{{ route('daftar') }}" class="text-primary-600 hover:text-primary-700 font-medium text-sm">Daftar →</a>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-6 py-5">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 bg-medical-100 rounded-lg flex items-center justify-center">
-                                            <i data-lucide="file-text" class="w-5 h-5 text-medical-600"></i>
-                                        </div>
-                                        <span class="font-medium text-gray-900">Rekam Medis</span>
-                                    </div>
-                                </td>
-                                <td class="px-6 py-5 text-gray-600">D3 Rekam Medis</td>
-                                <td class="px-6 py-5 text-gray-600">2 Bulan</td>
-                                <td class="px-6 py-5 text-center">
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-medium">
-                                        <span class="w-2 h-2 bg-red-500 rounded-full"></span>
-                                        Penuh
-                                    </span>
-                                </td>
-                                <td class="px-6 py-5 text-center">
-                                    <span class="text-gray-400 text-sm">Tutup</span>
-                                </td>
-                            </tr>
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-6 py-5">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                                            <i data-lucide="building-2" class="w-5 h-5 text-purple-600"></i>
-                                        </div>
-                                        <span class="font-medium text-gray-900">Administrasi Umum</span>
-                                    </div>
-                                </td>
-                                <td class="px-6 py-5 text-gray-600">Semua Jurusan / SMK</td>
-                                <td class="px-6 py-5 text-gray-600">2 Bulan</td>
-                                <td class="px-6 py-5 text-center">
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                                        <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                                        Tersedia
-                                    </span>
-                                </td>
-                                <td class="px-6 py-5 text-center">
-                                    <a href="{{ route('daftar') }}" class="text-primary-600 hover:text-primary-700 font-medium text-sm">Daftar →</a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+            <!-- Stepper -->
+            <div class="relative">
+                <!-- Garis penghubung desktop -->
+                <div class="hidden md:block absolute top-6 left-0 right-0 h-px bg-gray-300 mx-12"></div>
+
+                <div class="grid grid-cols-3 md:grid-cols-6 gap-4 md:gap-6">
+
+                    <!-- Step 1 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative z-10 w-12 h-12 rounded-full bg-primary-600 text-white font-bold text-sm flex items-center justify-center mb-3 shadow-md">1</div>
+                        <p class="text-sm font-semibold text-gray-800">Pengisian Data Diri</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative z-10 w-12 h-12 rounded-full bg-primary-600 text-white font-bold text-sm flex items-center justify-center mb-3 shadow-md">2</div>
+                        <p class="text-sm font-semibold text-gray-800">Pengajuan Magang</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative z-10 w-12 h-12 rounded-full bg-primary-600 text-white font-bold text-sm flex items-center justify-center mb-3 shadow-md">3</div>
+                        <p class="text-sm font-semibold text-gray-800">Verifikasi Berkas</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative z-10 w-12 h-12 rounded-full bg-primary-600 text-white font-bold text-sm flex items-center justify-center mb-3 shadow-md">4</div>
+                        <p class="text-sm font-semibold text-gray-800">Mulai Magang</p>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative z-10 w-12 h-12 rounded-full bg-primary-600 text-white font-bold text-sm flex items-center justify-center mb-3 shadow-md">5</div>
+                        <p class="text-sm font-semibold text-gray-800">Pembayaran</p>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative z-10 w-12 h-12 rounded-full bg-primary-700 text-white font-bold text-sm flex items-center justify-center mb-3 shadow-md ring-4 ring-primary-100">6</div>
+                        <p class="text-sm font-semibold text-gray-800">Selesai Magang</p>
+                    </div>
+
                 </div>
+            </div>
+
+            <div class="text-center mt-10">
+                <a href="{{ route('daftar') }}" class="btn-hijau inline-flex items-center gap-2 px-6 py-3 text-sm text-white font-semibold rounded-lg" style="background:#1D9E75;box-shadow:0 4px 14px rgba(29,158,117,0.3);">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    Daftar Sekarang
+                </a>
             </div>
         </div>
     </section>
 
+
     <!-- Persyaratan Dokumen -->
-    <section id="alur" class="py-16 lg:py-24 bg-white">
+    <section id="alur" class="py-10 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid lg:grid-cols-2 gap-16 items-start">
+            <div class="max-w-2xl">
                 <div>
-                    <span class="inline-block px-4 py-1.5 bg-purple-100 text-purple-700 rounded-full text-sm font-medium mb-4">Persyaratan</span>
-                    <h2 class="text-3xl lg:text-4xl font-bold text-gray-900 mb-6">Dokumen yang Diperlukan</h2>
-                    <p class="text-gray-600 mb-8">Pastikan Anda menyiapkan semua dokumen berikut sebelum melakukan pendaftaran online.</p>
+                    <span class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium mb-3">Persyaratan</span>
+                    <h2 class="text-2xl font-bold text-gray-900 mb-3">Dokumen yang Diperlukan</h2>
+                    <p class="text-gray-500 text-sm mb-5">Siapkan dokumen berikut sebelum melakukan pendaftaran online.</p>
 
                     <div class="space-y-4">
                         <div class="flex items-start gap-4 p-5 bg-gray-50 rounded-xl hover:bg-primary-50 transition-colors group">
@@ -331,37 +349,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <div class="lg:sticky lg:top-24">
-                    <div class="bg-gradient-to-br from-primary-600 to-medical-600 rounded-2xl p-8 text-white shadow-2xl">
-                        <div class="w-16 h-16 bg-white/20 rounded-xl flex items-center justify-center mb-6">
-                            <i data-lucide="calendar-clock" class="w-8 h-8 text-white"></i>
-                        </div>
-                        <h3 class="text-2xl font-bold mb-4">Jadwal Pendaftaran</h3>
-                        <div class="space-y-4 mb-8">
-                            <div class="flex justify-between items-center py-3 border-b border-white/20">
-                                <span class="text-white/80">Pendaftaran Dibuka</span>
-                                <span class="font-semibold">1 Januari 2026</span>
-                            </div>
-                            <div class="flex justify-between items-center py-3 border-b border-white/20">
-                                <span class="text-white/80">Pendaftaran Ditutup</span>
-                                <span class="font-semibold">28 Februari 2026</span>
-                            </div>
-                            <div class="flex justify-between items-center py-3 border-b border-white/20">
-                                <span class="text-white/80">Pengumuman</span>
-                                <span class="font-semibold">15 Maret 2026</span>
-                            </div>
-                            <div class="flex justify-between items-center py-3">
-                                <span class="text-white/80">Mulai Magang</span>
-                                <span class="font-semibold">1 April 2026</span>
-                            </div>
-                        </div>
-                        <a href="{{ route('daftar') }}" class="block w-full py-4 text-center bg-white text-primary-600 font-semibold rounded-xl hover:bg-gray-100 transition-colors">
-                            Daftar Sekarang
-                        </a>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
@@ -386,13 +373,13 @@
                     </div>
                 </a>
 
-                <a href="https://wa.me/6281234567890" target="_blank" class="flex items-center gap-4 p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow group">
+                <a href="https://wa.me/6289655345775" target="_blank" class="flex items-center gap-4 p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow group">
                     <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center group-hover:bg-green-500 transition-colors">
                         <i data-lucide="message-circle" class="w-6 h-6 text-green-600 group-hover:text-white transition-colors"></i>
                     </div>
                     <div>
                         <p class="text-sm text-gray-500 mb-1">WhatsApp</p>
-                        <p class="font-semibold text-gray-900">0812-3456-7890</p>
+                        <p class="font-semibold text-gray-900">0896-5534-5775</p>
                     </div>
                 </a>
             </div>
@@ -408,11 +395,11 @@
                         <i data-lucide="heart-pulse" class="w-6 h-6 text-white"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold">RS Sehat Sejahtera</h3>
-                        <p class="text-sm text-gray-400">Unit Diklat & Pengembangan</p>
+                        <h3 class="font-bold">Rumah sakit jiwa Tampan</h3>
+                        <p class="text-sm text-gray-400">Unit Diklit</p>
                     </div>
                 </div>
-                <p class="text-gray-400 text-sm">&copy; 2026 Unit Diklat - RS Sehat Sejahtera. All rights reserved.</p>
+                <p class="text-gray-400 text-sm">&copy; 2026 Unit Diklat - RSJ Tampan. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -424,9 +411,13 @@
         // Mobile menu toggle
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
-        
+        const menuIconOpen = document.getElementById('menu-icon-open');
+        const menuIconClose = document.getElementById('menu-icon-close');
+
         mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            menuIconOpen.classList.toggle('hidden', !isHidden);
+            menuIconClose.classList.toggle('hidden', isHidden);
         });
 
         // Smooth scroll for anchor links

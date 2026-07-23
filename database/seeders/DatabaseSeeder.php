@@ -48,5 +48,9 @@ class DatabaseSeeder extends Seeder
         ]);
         // Tarif magang berdasarkan tingkat pendidikan
         $this->call(TarifMagangSeeder::class);
+
+        // Unit kerja & kapasitas slot
+        $this->call(UnitKerjaSeeder::class);
+
     }
 }

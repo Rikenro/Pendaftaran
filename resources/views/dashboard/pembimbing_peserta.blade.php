@@ -70,6 +70,37 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 .pc-row svg{width:13px;height:13px;stroke:var(--gray-400);flex-shrink:0;}
 .badge{display:inline-flex;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;}
 .badge-accepted{background:#D1FAE5;color:#065F46;}
+.badge-selesai{background:#D1FAE5;color:#065F46;}
+.badge-belum{background:#DBEAFE;color:#1E3A8A;}
+.badge-verif{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;}
+
+/* ── KARTU MENUNGGU VERIFIKASI ── */
+.peserta-card.need-verif{
+  border-color:#FDE68A;
+  box-shadow:0 0 0 2px rgba(251,191,36,0.25);
+  position:relative;
+}
+.peserta-card.need-verif::before{
+  content:'';
+  position:absolute;inset:-2px;border-radius:20px;
+  border:2px solid #FBBF24;
+  animation:pulseRing 2s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes pulseRing{
+  0%,100%{opacity:0.6;box-shadow:0 0 0 0 rgba(251,191,36,0.4);}
+  50%{opacity:1;box-shadow:0 0 0 6px rgba(251,191,36,0);}
+}
+.verif-ribbon{
+  position:absolute;top:0;right:0;
+  background:linear-gradient(135deg,#F59E0B,#D97706);
+  color:white;font-size:9.5px;font-weight:800;
+  padding:4px 10px 4px 14px;
+  border-radius:0 17px 0 12px;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:4px;
+}
 
 /* ── SLIDE OVER OVERLAY ── */
 .slideover-overlay{
@@ -214,9 +245,60 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 .spinner{width:20px;height:20px;border:2.5px solid var(--gray-200);border-top-color:var(--teal);border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;}
 @keyframes spin{to{transform:rotate(360deg);}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* Konfirmasi Selesai */
+.btn-konfirmasi-selesai{
+  width:100%;padding:13px;background:linear-gradient(135deg,#10B981,#059669);
+  color:white;border:none;border-radius:12px;font-family:var(--font);
+  font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 15px rgba(16,185,129,0.3);margin-top:1rem;
+}
+.btn-konfirmasi-selesai:hover{opacity:0.88;transform:translateY(-1px);}
+.btn-konfirmasi-selesai:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.badge-selesai-panel{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#D1FAE5;color:#065F46;border:1px solid #A7F3D0;
+  border-radius:10px;padding:10px 16px;font-size:13px;font-weight:700;
+  width:100%;justify-content:center;margin-top:1rem;
+}
+.konfirmasi-notif{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1.5px solid #FDE68A;border-radius:12px;padding:12px 16px;margin-top:1rem;}
+.konfirmasi-notif-title{font-size:12.5px;font-weight:800;color:#92400E;display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+.konfirmasi-notif-sub{font-size:12px;color:#B45309;line-height:1.5;}
+.nav-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#E24B4A;color:white;font-size:10px;font-weight:800;line-height:1;margin-left:auto;animation:badgePop 0.3s cubic-bezier(0.34,1.56,0.64,1) both;}
+@keyframes badgePop{from{opacity:0;transform:scale(0.5);}to{opacity:1;transform:scale(1);}}
+/* Banner verifikasi */
+.banner-verifikasi{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1.5px solid #FDE68A;border-radius:14px;padding:14px 18px;margin-bottom:1.25rem;animation:fadeUp 0.35s ease both;}
+.banner-verifikasi-icon{width:38px;height:38px;background:#FDE68A;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.banner-verifikasi-icon svg{width:20px;height:20px;stroke:#92400E;}
+.banner-verifikasi-text{flex:1;}
+.banner-verifikasi-title{font-size:13px;font-weight:800;color:#92400E;margin-bottom:2px;}
+.banner-verifikasi-sub{font-size:12px;color:#B45309;}
+/* ── RESPONSIVE ── */
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,31,46,0.5);backdrop-filter:blur(2px);z-index:99;opacity:0;transition:opacity 0.3s;}
+.sidebar-overlay.open{display:block;opacity:1;}
+.menu-btn{display:none;background:none;border:none;color:var(--gray-900);cursor:pointer;padding:6px;margin-right:12px;border-radius:6px;align-items:center;justify-content:center;}
+.menu-btn:hover{background:var(--gray-100);}
+@media (max-width:992px){
+  .sidebar{transform:translateX(-100%);transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);}
+  .sidebar.open{transform:translateX(0);}
+  .main{margin-left:0;}
+  .menu-btn{display:flex;}
+  .topbar{padding:0 1.25rem;}
+  .content{padding:1.5rem 1.25rem;}
+  .cards-grid{grid-template-columns:1fr;}
+}
+@media (max-width:576px){
+  .slideover{width:100%;max-width:100%;}
+  .info-grid{grid-template-columns:1fr;}
+  .stats-mini{grid-template-columns:1fr 1fr;}
+  .absensi-stats-row{grid-template-columns:1fr;}
+}
+@media (min-width:993px){.menu-btn{display:none;}}
 </style>
 </head>
 <body>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 <!-- SIDEBAR -->
 <nav class="sidebar">
@@ -232,6 +314,9 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
   <a href="{{ route('pembimbing.peserta') }}" class="nav-item active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
     Peserta Bimbingan
+    @if($jumlahMenungguVerifikasi > 0)
+      <span class="nav-badge" title="{{ $jumlahMenungguVerifikasi }} peserta menunggu verifikasi selesai">{{ $jumlahMenungguVerifikasi }}</span>
+    @endif
   </a>
   <a href="{{ route('pembimbing.absensi') }}" class="nav-item">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -254,15 +339,49 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
 
 <!-- MAIN -->
 <div class="main">
-  <div class="topbar"><div class="topbar-title">Peserta Bimbingan</div></div>
+  <div class="topbar">
+    <button class="menu-btn" onclick="toggleSidebar()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title">Peserta Bimbingan</div>
+  </div>
   <div class="content">
     <div class="page-header">
       <div class="page-title">Daftar Peserta Bimbingan</div>
       <div class="page-sub">{{ $peserta->count() }} peserta — klik kartu untuk melihat detail lengkap</div>
     </div>
     <div class="cards-grid">
+      @if($jumlahMenungguVerifikasi > 0)
+      <div style="grid-column:1/-1;">
+        <div class="banner-verifikasi">
+          <div class="banner-verifikasi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="banner-verifikasi-text">
+            <div class="banner-verifikasi-title">⏳ {{ $jumlahMenungguVerifikasi }} Peserta Menunggu Verifikasi Selesai</div>
+            <div class="banner-verifikasi-sub">Peserta berikut telah menyelesaikan periode magang dan perlu dikonfirmasi. Klik kartu peserta → tab <strong>Info Magang</strong> untuk memverifikasi.</div>
+          </div>
+        </div>
+      </div>
+      @endif
       @forelse($peserta as $p)
-      <div class="peserta-card" onclick="openDetail({{ $p->id }})" title="Klik untuk detail">
+      @php
+        $statusPend   = $p->pendaftaran?->status;
+        $tglSelesai   = \Carbon\Carbon::parse($p->tanggal_selesai)->toDateString();
+        $tglMulai     = \Carbon\Carbon::parse($p->tanggal_mulai)->toDateString();
+        $today        = now()->toDateString();
+        $needVerif    = ($statusPend !== 'selesai' && $tglSelesai <= $today && $tglMulai <= $today);
+      @endphp
+      <div class="peserta-card {{ $needVerif ? 'need-verif' : '' }}" onclick="openDetail({{ $p->id }})" title="Klik untuk detail">
+        @if($needVerif)
+          <div class="verif-ribbon">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Perlu Verifikasi
+          </div>
+        @endif
         <div class="pc-top">
           <div class="pc-avatar">{{ strtoupper(substr($p->nama, 0, 1)) }}</div>
           <div>
@@ -283,7 +402,13 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
           {{ \Carbon\Carbon::parse($p->tanggal_mulai)->format('d M Y') }} – {{ \Carbon\Carbon::parse($p->tanggal_selesai)->format('d M Y') }}
         </div>
         <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
-          <span class="badge badge-accepted">✓ Aktif</span>
+          @if($statusPend === 'selesai')
+            <span class="badge badge-selesai">🎓 Selesai</span>
+          @elseif($today < $tglMulai)
+            <span class="badge badge-belum">⏳ Belum Mulai</span>
+          @else
+            <span class="badge badge-accepted">✓ Aktif</span>
+          @endif
           <span style="font-size:11px;color:var(--teal);font-weight:600;">Klik untuk detail →</span>
         </div>
       </div>
@@ -361,7 +486,7 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
           <div class="info-cell-value" id="d-jurusan">—</div>
         </div>
         <div class="info-cell">
-          <div class="info-cell-label">Divisi Magang</div>
+          <div class="info-cell-label">Unit Kerja</div>
           <div class="info-cell-value" id="d-divisi">—</div>
         </div>
       </div>
@@ -392,6 +517,9 @@ body{font-family:var(--font);background:#f0faf6;color:var(--gray-900);min-height
           <div class="info-cell-value" id="d-sisa" style="color:var(--teal-dark);">—</div>
         </div>
       </div>
+
+      {{-- Notifikasi / Tombol Konfirmasi Selesai --}}
+      <div id="konfirmasi-selesai-wrap"></div>
 
       <div class="so-section-title" style="margin-top:1rem;">Ringkasan Kehadiran</div>
       <div class="stats-mini">
@@ -570,7 +698,11 @@ function populatePanel(d) {
   document.getElementById('soChips').innerHTML    = `
     <span class="so-chip">🏢 ${d.divisi}</span>
     <span class="so-chip">🎓 ${d.asal}</span>
-    ${d.sisa_hari > 0 ? `<span class="so-chip">⏳ ${d.sisa_hari} hari tersisa</span>` : '<span class="so-chip" style="background:rgba(16,185,129,0.35);">✓ Selesai</span>'}
+    ${d.status_pendaftaran === 'selesai'
+      ? '<span class="so-chip" style="background:rgba(16,185,129,0.4);">✓ Selesai Magang</span>'
+      : d.sisa_hari > 0
+        ? `<span class="so-chip">⏳ ${d.sisa_hari} hari tersisa</span>`
+        : '<span class="so-chip" style="background:rgba(16,185,129,0.35);">✓ Periode Berakhir</span>'}
   `;
 
   // Tab Profil
@@ -593,6 +725,9 @@ function populatePanel(d) {
   document.getElementById('d-stat-izin').textContent    = d.total_izin;
   document.getElementById('d-stat-alpha').textContent   = d.total_alpha;
   document.getElementById('d-stat-laporan').textContent = d.total_laporan;
+
+  // Render konfirmasi selesai
+  renderKonfirmasiSelesai(d);
 
   // Tab Kehadiran — siapkan data kalender
   calData = d.absensi_json || {};
@@ -650,6 +785,93 @@ function ucfirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
 function escHtml(s) {
   if (!s) return '';
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Konfirmasi Selesai ────────────────────────────────────────────────────────
+let currentPesertaId = null;
+
+function renderKonfirmasiSelesai(d) {
+  const wrap = document.getElementById('konfirmasi-selesai-wrap');
+  if (!wrap) return;
+
+  currentPesertaId = d.peserta_id;
+
+  if (d.status_pendaftaran === 'selesai') {
+    wrap.innerHTML = `
+      <div class="badge-selesai-panel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Magang Telah Dikonfirmasi Selesai
+      </div>`;
+  } else if (d.bisa_konfirmasi) {
+    wrap.innerHTML = `
+      <div class="konfirmasi-notif">
+        <div class="konfirmasi-notif-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          Peserta Telah Menyelesaikan Magang
+        </div>
+        <div class="konfirmasi-notif-sub">Peserta sudah melakukan check-out di hari terakhir. Klik tombol di bawah untuk mengkonfirmasi penyelesaian magang.</div>
+      </div>
+      <button class="btn-konfirmasi-selesai" id="btnKonfirmasiSelesai" onclick="konfirmasiSelesai(${d.peserta_id})">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Konfirmasi Selesai Magang
+      </button>`;
+  } else {
+    wrap.innerHTML = '';
+  }
+}
+
+function konfirmasiSelesai(pesertaId) {
+  const btn = document.getElementById('btnKonfirmasiSelesai');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span style="border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;width:14px;height:14px;display:inline-block;animation:spin 0.6s linear infinite;vertical-align:middle;"></span> Memproses...';
+  }
+
+  fetch(`${DETAIL_BASE_URL}/${pesertaId}/selesai`, {
+    method: 'POST',
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json',
+      'X-CSRF-TOKEN': CSRF
+    }
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      const wrap = document.getElementById('konfirmasi-selesai-wrap');
+      if (wrap) {
+        wrap.innerHTML = `
+          <div class="badge-selesai-panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Magang Telah Dikonfirmasi Selesai
+          </div>`;
+      }
+      // Update chip di header
+      document.getElementById('soChips').innerHTML = `
+        <span class="so-chip" style="background:rgba(16,185,129,0.4);">✓ Selesai Magang</span>`;
+      // Update sisa hari
+      document.getElementById('d-sisa').textContent = 'Magang telah selesai';
+      document.getElementById('d-sisa').style.color = '#065F46';
+    } else {
+      alert(data.message || 'Gagal mengkonfirmasi.');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Konfirmasi Selesai Magang';
+      }
+    }
+  })
+  .catch(() => {
+    alert('Koneksi gagal. Coba lagi.');
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Konfirmasi Selesai Magang';
+    }
+  });
+}
+
+function toggleSidebar() {
+  document.querySelector('.sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
 }
 </script>
 </body>

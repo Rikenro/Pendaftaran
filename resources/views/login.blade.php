@@ -377,6 +377,40 @@
             height: 18px;
         }
 
+        /* ── Back to Home Button ── */
+        .btn-beranda {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px 24px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #374151;
+            background: #f8fafb;
+            border: 1.5px solid #e2e6ea;
+            border-radius: 13px;
+            cursor: pointer;
+            letter-spacing: 0;
+            transition: all .15s ease;
+            margin-top: 10px;
+            text-decoration: none;
+        }
+
+        .btn-beranda:hover {
+            background: var(--teal-light);
+            border-color: #9FE1CB;
+            color: var(--teal-dark);
+        }
+
+        .btn-beranda svg {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
         /* ── Register Link ── */
         .register-text {
             text-align: center;
@@ -429,7 +463,7 @@
             </div>
             <div class="logo-text-wrapper">
                 <span class="logo-text">RSJ Tampan</span>
-                <span class="logo-subtext">Unit Diklat & Pengembangan</span>
+                <span class="logo-subtext">Unit Diklit</span>
             </div>
         </a>
     </header>
@@ -472,14 +506,14 @@
 
                 <!-- Email / Phone -->
                 <div class="field">
-                    <label for="email">Email atau Nomor Handphone</label>
+                    <label for="email">Email</label>
                     <div class="input-wrap" style="margin-top:8px">
                         <input
                             id="email"
                             type="email"
                             name="email"
                             value="{{ old('email') }}"
-                            placeholder="Masukkan email atau nomor handphone"
+                            placeholder="Masukkan email"
                             autocomplete="email"
                             autofocus
                             class="{{ $errors->has('email') ? 'is-error' : '' }}"
@@ -533,6 +567,14 @@
                     </svg>
                     Masuk
                 </button>
+
+                <!-- Back to Home -->
+                <a href="{{ url('/') }}" class="btn-beranda" id="berandaBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                    Kembali ke Beranda
+                </a>
             </form>
 
             <!-- Register -->
